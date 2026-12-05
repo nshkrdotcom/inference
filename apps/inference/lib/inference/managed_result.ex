@@ -3,11 +3,16 @@ defmodule Inference.ManagedResult do
 
   alias Inference.{Client, Error, GovernedAuthority, Redaction, Response, StreamEvent}
 
+  @decisions [:completed, :failed, :cancelled, :timed_out, :owner_died, :revoked]
+  @cleanup_states [:clean, :partial, :failed, :timed_out, :unsupported]
+  @confidence_levels [:exact, :estimated, :partial, :unknown]
+
   @error_categories [
     :invalid,
     :missing_dependency,
     :missing_credentials,
     :timeout,
+    :cancelled,
     :rate_limited,
     :invalid_response,
     :unsupported_capability,
@@ -37,6 +42,125 @@ defmodule Inference.ManagedResult do
   end
 
   def sanitize_stream(result, %Client{} = client), do: sanitize(result, client)
+
+  @doc false
+  def sanitize_execution_stream(stream, true), do: managed_stream(stream)
+  def sanitize_execution_stream(stream, false), do: stream
+
+  @doc false
+  def sanitize_execution_reply(reply, false), do: reply
+
+  def sanitize_execution_reply({:error, %Error{} = error}, true),
+    do: {:error, sanitize_error(error)}
+
+  def sanitize_execution_reply({:error, reason}, true)
+      when reason in [
+             :unknown_handle,
+             :expired_handle,
+             :runtime_unavailable,
+             :wait_timeout,
+             :unauthorized,
+             :acceptance_unknown,
+             :invalid_reply
+           ],
+      do: {:error, reason}
+
+  def sanitize_execution_reply({:error, {:unsupported_capability, key}}, true) when is_atom(key),
+    do: {:error, {:unsupported_capability, key}}
+
+  def sanitize_execution_reply({:ok, acceptance}, true)
+      when acceptance in [:accepted, :already_requested],
+      do: {:ok, acceptance}
+
+  def sanitize_execution_reply({:ok, {:already_decided, decision}} = reply, true)
+      when decision in @decisions,
+      do: reply
+
+  def sanitize_execution_reply(_reply, true), do: {:error, :managed_adapter_error}
+
+  @doc false
+  def sanitize_execution_terminal(reply, false), do: reply
+
+  def sanitize_execution_terminal(
+        {:ok,
+         %{
+           execution_id: id,
+           decision: decision,
+           reason: reason,
+           result: result,
+           cleanup: cleanup,
+           usage: usage
+         }},
+        true
+      )
+      when is_binary(id) and byte_size(id) in 1..256 and decision in @decisions and
+             is_atom(reason) do
+    with {:ok, cleanup} <- managed_cleanup(cleanup),
+         {:ok, usage} <- managed_usage(usage) do
+      {:ok,
+       %{
+         execution_id: id,
+         decision: decision,
+         reason: reason,
+         result: sanitize_execution_result(result),
+         cleanup: cleanup,
+         usage: usage
+       }}
+    end
+  end
+
+  def sanitize_execution_terminal({:ok, _invalid}, true), do: {:error, :invalid_reply}
+  def sanitize_execution_terminal(reply, true), do: sanitize_execution_reply(reply, true)
+
+  defp managed_cleanup(%{status: status, evidence: evidence, unresolved: unresolved})
+       when status in @cleanup_states and is_list(evidence) and is_list(unresolved) do
+    if Enum.all?(unresolved, &safe_receipt_id?/1) do
+      {:ok,
+       %{
+         status: status,
+         evidence: Enum.flat_map(evidence, &managed_evidence/1),
+         unresolved: unresolved
+       }}
+    else
+      {:error, :invalid_reply}
+    end
+  end
+
+  defp managed_cleanup(_invalid), do: {:error, :invalid_reply}
+
+  defp managed_usage(%{confidence: confidence, input_tokens: input, output_tokens: output})
+       when confidence in @confidence_levels and
+              (is_nil(input) or (is_integer(input) and input >= 0)) and
+              (is_nil(output) or (is_integer(output) and output >= 0)) do
+    {:ok, %{confidence: confidence, input_tokens: input, output_tokens: output}}
+  end
+
+  defp managed_usage(_invalid), do: {:error, :invalid_reply}
+
+  defp managed_evidence(
+         %{
+           kind: kind,
+           attempt_id: attempt,
+           resource_id: resource,
+           observer: observer,
+           observed_at_ms: observed
+         } = evidence
+       )
+       when is_atom(kind) and is_integer(observed) and observed >= 0 do
+    if Enum.all?([attempt, resource, observer], &safe_receipt_id?/1) do
+      [Map.take(evidence, [:kind, :attempt_id, :resource_id, :observer, :observed_at_ms])]
+    else
+      []
+    end
+  end
+
+  defp managed_evidence(_evidence), do: []
+
+  defp safe_receipt_id?(value), do: is_binary(value) and byte_size(value) in 1..256
+
+  defp sanitize_execution_result(%Response{} = result), do: sanitize_response(result)
+  defp sanitize_execution_result(%Error{} = error), do: sanitize_error(error)
+  defp sanitize_execution_result(_result), do: nil
 
   defp sanitize_managed({:ok, %Response{} = response}),
     do: {:ok, sanitize_response(response)}

@@ -10,6 +10,7 @@ defmodule Inference.Error do
           | :missing_dependency
           | :missing_credentials
           | :timeout
+          | :cancelled
           | :rate_limited
           | :invalid_response
           | :unsupported_capability

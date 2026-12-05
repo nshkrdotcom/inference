@@ -7,7 +7,16 @@ defmodule Inference do
   configured adapter module.
   """
 
-  alias Inference.{Adapter, Capability, Client, Error, GovernedAuthority, ManagedResult, Request}
+  alias Inference.{
+    Adapter,
+    Capability,
+    Client,
+    Error,
+    Execution,
+    GovernedAuthority,
+    ManagedResult,
+    Request
+  }
 
   @doc """
   Builds a client.
@@ -64,6 +73,23 @@ defmodule Inference do
       {:error, Error.adapter_exception(exception, adapter: client.adapter)}
       |> ManagedResult.sanitize(client)
   end
+
+  @doc "Starts an execution through an adapter that implements the lifecycle contract."
+  def start(%Client{} = client, input, opts) do
+    Execution.start(client, input, opts, :complete)
+  end
+
+  @doc "Starts an execution and returns its event stream and settlement handle."
+  def start_stream(%Client{} = client, input, opts) do
+    with {:ok, execution} <- Execution.start(client, input, opts, :stream) do
+      {:ok, execution, Execution.stream_events(execution)}
+    end
+  end
+
+  defdelegate cancel(execution, reason), to: Execution
+  defdelegate await(execution, timeout_ms), to: Execution
+  defdelegate close(execution, reason, timeout_ms), to: Execution
+  defdelegate stream_events(execution), to: Execution
 
   defp ensure_adapter(adapter, function, arity) when is_atom(adapter) do
     cond do

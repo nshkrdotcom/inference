@@ -130,3 +130,19 @@ Use this checklist before changing a shared adapter boundary:
 - Provider-reported values are never invented by the shared package.
 - Adapter tests prove the option precedence and response-field propagation that
   downstream governed adapters depend on.
+
+
+## Optional lifecycle interface
+
+Adapters that implement `Inference.ExecutionAdapter` can be selected for
+`Inference.start/3` and `Inference.start_stream/3`. These functions return a
+handle to the caller and keep execution controls separate from model options.
+Use `Inference.cancel/2` to request stop and `Inference.await/2` to observe
+settlement. `Inference.close/3` combines these calls under one caller wait budget.
+A successful cancellation acknowledgment does not prove lower work stopped.
+Only request strict stop evidence that the selected binding advertises.
+
+Existing `Inference.complete/3` and `Inference.stream/3` still work with legacy
+adapters. A legacy adapter cannot acquire physical stopping capabilities merely
+by being wrapped in a caller task. The Mock adapter provides already-decided
+responses for facade and demand examples without advertising physical stop.
