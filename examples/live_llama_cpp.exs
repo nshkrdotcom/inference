@@ -58,8 +58,9 @@ end
   Inference.complete(
     client,
     "Reply with a short greeting.",
-    max_tokens: 24,
+    max_tokens: 128,
     temperature: 0.2,
+    options: [reasoning_effort: "none"],
     require_local: true
   )
 
@@ -77,9 +78,10 @@ schema = %{
   Inference.complete(
     client,
     "Return JSON with ok set to true.",
-    max_tokens: 32,
+    max_tokens: 128,
     temperature: 0.0,
     response_format: {:json_schema, %{name: "health_reply", schema: schema, strict: true}},
+    options: [reasoning_effort: "none"],
     require_local: true
   )
 
@@ -89,9 +91,9 @@ IO.puts("Schema   : #{inspect(json_response.object)}")
   Inference.complete(
     client,
     "Answer yes or no: is BEAM a virtual machine?",
-    max_tokens: 8,
+    max_tokens: 16,
     temperature: 0.0,
-    options: [grammar: ~s(root ::= "yes" | "no")],
+    options: [grammar: ~s(root ::= "yes" | "no"), reasoning_effort: "none"],
     require_local: true
   )
 
@@ -101,8 +103,9 @@ IO.puts("Grammar  : #{inspect(String.trim(Inference.Response.text(grammar_respon
   Inference.stream(
     client,
     "Count 1, 2, 3.",
-    max_tokens: 24,
+    max_tokens: 128,
     temperature: 0.0,
+    options: [reasoning_effort: "none"],
     require_local: true
   )
 
