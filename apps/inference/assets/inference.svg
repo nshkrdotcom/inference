@@ -1,46 +1,330 @@
-<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
-  <title id="title">Inference</title>
-  <desc id="desc">Hexagonal inference network mark with layered signal paths.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200" fill="none">
   <defs>
-    <clipPath id="hexClip">
-      <path d="M100 10L178 55V145L100 190L22 145V55L100 10Z"/>
+    
+    <clipPath id="hex-clip">
+      <polygon points="100,3 184,51.5 184,148.5 100,197 16,148.5 16,51.5" />
     </clipPath>
-    <linearGradient id="hexFill" x1="25" y1="22" x2="175" y2="178" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0EA5E9"/>
-      <stop offset="0.45" stop-color="#2563EB"/>
-      <stop offset="1" stop-color="#111827"/>
+
+    <clipPath id="chamber-clip">
+      <circle cx="100" cy="100" r="28" />
+    </clipPath>
+
+    <clipPath id="drop-clip">
+      <path d="M100,77.5 C100,77.5 114.5,96 114.5,107 C114.5,115.2 108,121.5 100,121.5 C92,121.5 85.5,115.2 85.5,107 C85.5,96 100,77.5 100,77.5 Z" />
+    </clipPath>
+
+    
+    <linearGradient id="bg-base" x1="16" y1="3" x2="184" y2="197" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191b24" />
+      <stop offset="48%" stop-color="#141320" />
+      <stop offset="100%" stop-color="#0c0e14" />
     </linearGradient>
-    <radialGradient id="coreGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 98) rotate(90) scale(70)">
-      <stop offset="0" stop-color="#F8FAFC" stop-opacity="0.92"/>
-      <stop offset="0.32" stop-color="#67E8F9" stop-opacity="0.42"/>
-      <stop offset="1" stop-color="#0F172A" stop-opacity="0"/>
+
+    <radialGradient id="bg-ambient" cx="100" cy="96" r="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3c3150" stop-opacity="0.45" />
+      <stop offset="55%" stop-color="#222a3a" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0b0d12" stop-opacity="0" />
     </radialGradient>
-    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.28"/>
-    </filter>
-    <filter id="nodeGlow" x="-80%" y="-80%" width="260%" height="260%" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation="2.2" result="blur"/>
+
+    <linearGradient id="facet-left" x1="16" y1="51.5" x2="100" y2="148.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c8ea6" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#1a1d28" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="facet-right" x1="184" y1="51.5" x2="100" y2="148.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6b5785" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#12101c" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="top-sheen" x1="50" y1="10" x2="135" y2="115" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e2e8f0" stop-opacity="0.11" />
+      <stop offset="45%" stop-color="#cbd5e1" stop-opacity="0.03" />
+      <stop offset="100%" stop-color="#cbd5e1" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="rim-outer" x1="20" y1="10" x2="180" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#cfd6e3" />
+      <stop offset="28%" stop-color="#7c8598" />
+      <stop offset="55%" stop-color="#484e5e" />
+      <stop offset="82%" stop-color="#7a6d8f" />
+      <stop offset="100%" stop-color="#aeb7c7" />
+    </linearGradient>
+
+    <linearGradient id="rim-inner" x1="180" y1="20" x2="20" y2="180" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#334155" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#a899bd" stop-opacity="0.32" />
+    </linearGradient>
+
+    <linearGradient id="bezel-metal" x1="70" y1="68" x2="130" y2="132" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8dee9" />
+      <stop offset="35%" stop-color="#8b94a6" />
+      <stop offset="68%" stop-color="#494f61" />
+      <stop offset="100%" stop-color="#b5abc7" />
+    </linearGradient>
+
+    <radialGradient id="chamber-well" cx="100" cy="98" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221c30" />
+      <stop offset="65%" stop-color="#11131c" />
+      <stop offset="100%" stop-color="#07080d" />
+    </radialGradient>
+
+    
+    <linearGradient id="conduit-left" x1="45" y1="68" x2="88" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7e97ae" />
+      <stop offset="100%" stop-color="#b6c2d1" />
+    </linearGradient>
+
+    <linearGradient id="conduit-right" x1="155" y1="68" x2="112" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#907da8" />
+      <stop offset="100%" stop-color="#c3bad1" />
+    </linearGradient>
+
+    <linearGradient id="conduit-axis" x1="100" y1="36" x2="100" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9ea8b8" />
+      <stop offset="50%" stop-color="#d4dae6" />
+      <stop offset="100%" stop-color="#8b829e" />
+    </linearGradient>
+
+    
+    <radialGradient id="node-steel" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#d4e0eb" />
+      <stop offset="55%" stop-color="#7b93a8" />
+      <stop offset="100%" stop-color="#3f5266" />
+    </radialGradient>
+
+    <radialGradient id="node-plum" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#dfd6eb" />
+      <stop offset="55%" stop-color="#8d7aa6" />
+      <stop offset="100%" stop-color="#4c3e61" />
+    </radialGradient>
+
+    <radialGradient id="node-pewter" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#edf1f7" />
+      <stop offset="55%" stop-color="#99a3b5" />
+      <stop offset="100%" stop-color="#4e5566" />
+    </radialGradient>
+
+    
+    <linearGradient id="drop-base" x1="86" y1="78" x2="114" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b4a4cc" />
+      <stop offset="48%" stop-color="#6d5a87" />
+      <stop offset="100%" stop-color="#352b47" />
+    </linearGradient>
+
+    <linearGradient id="drop-facet-ul" x1="88" y1="80" x2="100" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e5dff0" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#8e7ca8" stop-opacity="0.18" />
+    </linearGradient>
+
+    <linearGradient id="drop-facet-ur" x1="100" y1="80" x2="114" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9daec2" stop-opacity="0.38" />
+      <stop offset="100%" stop-color="#3c3252" stop-opacity="0.55" />
+    </linearGradient>
+
+    <linearGradient id="drop-facet-ll" x1="86" y1="106" x2="100" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7c93ab" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#2c384a" stop-opacity="0.65" />
+    </linearGradient>
+
+    <linearGradient id="drop-facet-lr" x1="100" y1="106" x2="114" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4e4066" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#1d1829" stop-opacity="0.82" />
+    </linearGradient>
+
+    <radialGradient id="core-spark" cx="100" cy="106.5" r="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#d7cde6" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#8d7aa6" stop-opacity="0" />
+    </radialGradient>
+
+    
+    <pattern id="micro-grid" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="0.55" fill="#94a3b8" fill-opacity="0.22" />
+    </pattern>
+
+    
+    <radialGradient id="fade-grad" cx="100" cy="100" r="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+      <stop offset="68%" stop-color="#ffffff" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+    <mask id="radial-fade">
+      <rect x="0" y="0" width="200" height="200" fill="url(#fade-grad)" />
+    </mask>
+
+    
+    <filter id="soft-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2.2" result="blur" />
       <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
       </feMerge>
     </filter>
+
+    <filter id="inner-depth" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="2.5" flood-color="#05060a" flood-opacity="0.85" />
+    </filter>
   </defs>
-  <path d="M100 10L178 55V145L100 190L22 145V55L100 10Z" fill="url(#hexFill)" filter="url(#softShadow)"/>
-  <g clip-path="url(#hexClip)">
-    <path d="M-6 152C34 115 62 129 98 92C131 58 161 61 206 28" stroke="#BAE6FD" stroke-opacity="0.18" stroke-width="18"/>
-    <path d="M-12 52C37 79 56 55 96 82C139 111 160 92 214 124" stroke="#F8FAFC" stroke-opacity="0.11" stroke-width="14"/>
-    <path d="M22 145L100 10L178 145H22Z" fill="url(#coreGlow)" opacity="0.8"/>
-    <path d="M46 70H84L100 98L116 70H154" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M46 130H84L100 102L116 130H154" stroke="#93C5FD" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M100 44V156" stroke="#F8FAFC" stroke-opacity="0.62" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="46" cy="70" r="8" fill="#E0F2FE" filter="url(#nodeGlow)"/>
-    <circle cx="154" cy="70" r="8" fill="#BFDBFE" filter="url(#nodeGlow)"/>
-    <circle cx="46" cy="130" r="8" fill="#7DD3FC" filter="url(#nodeGlow)"/>
-    <circle cx="154" cy="130" r="8" fill="#60A5FA" filter="url(#nodeGlow)"/>
-    <circle cx="100" cy="100" r="16" fill="#F8FAFC"/>
-    <circle cx="100" cy="100" r="8" fill="#1D4ED8"/>
-    <path d="M100 10L178 55V145L100 190L22 145V55L100 10Z" stroke="#E0F2FE" stroke-opacity="0.9" stroke-width="3"/>
-    <path d="M100 24L166 62V138L100 176L34 138V62L100 24Z" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="2"/>
+
+  
+  <g clip-path="url(#hex-clip)">
+    
+    <polygon points="100,3 184,51.5 184,148.5 100,197 16,148.5 16,51.5" fill="url(#bg-base)" />
+    <circle cx="100" cy="96" r="90" fill="url(#bg-ambient)" />
+
+    
+    <polygon points="100,3 16,51.5 100,100" fill="url(#facet-left)" />
+    <polygon points="100,3 184,51.5 100,100" fill="url(#facet-right)" />
+    <polygon points="16,148.5 100,197 100,100" fill="#080a0f" fill-opacity="0.32" />
+    <polygon points="184,148.5 100,197 100,100" fill="#161224" fill-opacity="0.38" />
+
+    
+    <g mask="url(#radial-fade)">
+      <rect x="16" y="3" width="168" height="194" fill="url(#micro-grid)" />
+
+      
+      <polygon points="100,26 164.1,63 164.1,137 100,174 35.9,137 35.9,63" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="0.75" />
+      <polygon points="100,44 148.5,72 148.5,128 100,156 51.5,128 51.5,72" stroke="#a899bd" stroke-opacity="0.14" stroke-width="0.65" stroke-dasharray="2.5 3.5" />
+
+      
+      <g stroke="#94a3b8" stroke-opacity="0.1" stroke-width="0.6">
+        <line x1="100" y1="3" x2="100" y2="197" />
+        <line x1="16" y1="51.5" x2="184" y2="148.5" />
+        <line x1="184" y1="51.5" x2="16" y2="148.5" />
+      </g>
+
+      
+      <circle cx="100" cy="100" r="64" stroke="#94a3b8" stroke-opacity="0.15" stroke-width="0.65" stroke-dasharray="1.5 4.5" />
+      <circle cx="100" cy="100" r="46" stroke="#a899bd" stroke-opacity="0.22" stroke-width="0.75" stroke-dasharray="10 6 2 6" />
+    </g>
+
+    
+    <polygon points="100,3 184,51.5 112,118 16,66 16,51.5" fill="url(#top-sheen)" />
+
+    
+    <polygon points="100,10 177.9,55 177.9,145 100,190 22.1,145 22.1,55" stroke="url(#rim-inner)" stroke-width="1" />
+
+    
+    <g stroke-linecap="round" stroke-linejoin="round">
+      
+      <path d="M100,36 L100,67 M100,133 L100,164" stroke="#07090d" stroke-width="5.2" />
+      <path d="M100,36 L100,67 M100,133 L100,164" stroke="url(#conduit-axis)" stroke-width="2.2" />
+      <path d="M100,39 L100,66 M100,134 L100,161" stroke="#eef2f6" stroke-opacity="0.45" stroke-width="0.7" />
+
+      
+      <path d="M95.5,48 L95.5,64 M104.5,48 L104.5,64 M95.5,136 L95.5,152 M104.5,136 L104.5,152" stroke="#8594a8" stroke-opacity="0.32" stroke-width="0.85" />
+
+      
+      <path d="M45,68 L65,68 Q70,68 73.5,71.5 L78.5,76.5 M45,132 L65,132 Q70,132 73.5,128.5 L78.5,123.5" stroke="#07090d" stroke-width="5.2" />
+      <path d="M45,68 L65,68 Q70,68 73.5,71.5 L78.5,76.5 M45,132 L65,132 Q70,132 73.5,128.5 L78.5,123.5" stroke="url(#conduit-left)" stroke-width="2.2" />
+      <path d="M48,68 L65,68 Q70,68 73.5,71.5 L78,76 M48,132 L65,132 Q70,132 73.5,128.5 L78,124" stroke="#dce7f2" stroke-opacity="0.5" stroke-width="0.7" />
+
+      
+      <path d="M155,68 L135,68 Q130,68 126.5,71.5 L121.5,76.5 M155,132 L135,132 Q130,132 126.5,128.5 L121.5,123.5" stroke="#07090d" stroke-width="5.2" />
+      <path d="M155,68 L135,68 Q130,68 126.5,71.5 L121.5,76.5 M155,132 L135,132 Q130,132 126.5,128.5 L121.5,123.5" stroke="url(#conduit-right)" stroke-width="2.2" />
+      <path d="M152,68 L135,68 Q130,68 126.5,71.5 L122,76 M152,132 L135,132 Q130,132 126.5,128.5 L122,124" stroke="#e8e0f2" stroke-opacity="0.5" stroke-width="0.7" />
+
+      
+      <path d="M55,73 L64,73 L72,81 M55,127 L64,127 L72,119" stroke="#7c93ab" stroke-opacity="0.32" stroke-width="0.8" />
+      <path d="M145,73 L136,73 L128,81 M145,127 L136,127 L128,119" stroke="#9683b0" stroke-opacity="0.32" stroke-width="0.8" />
+    </g>
+
+    
+    <g filter="url(#inner-depth)">
+      
+      <g transform="translate(100,36)">
+        <circle r="7.2" fill="#12151f" stroke="url(#bezel-metal)" stroke-width="1.4" />
+        <circle r="4" fill="url(#node-pewter)" />
+        <circle cx="-1.2" cy="-1.2" r="1.1" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+      <g transform="translate(100,164)">
+        <circle r="7.2" fill="#12151f" stroke="url(#bezel-metal)" stroke-width="1.4" />
+        <circle r="4" fill="url(#node-pewter)" />
+        <circle cx="-1.2" cy="-1.2" r="1.1" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+
+      
+      <g transform="translate(45,68)">
+        <circle r="8.2" fill="#11151f" stroke="url(#bezel-metal)" stroke-width="1.5" />
+        <circle r="4.8" fill="url(#node-steel)" />
+        <circle cx="-1.4" cy="-1.4" r="1.3" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+      <g transform="translate(45,132)">
+        <circle r="8.2" fill="#11151f" stroke="url(#bezel-metal)" stroke-width="1.5" />
+        <circle r="4.8" fill="url(#node-steel)" />
+        <circle cx="-1.4" cy="-1.4" r="1.3" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+
+      
+      <g transform="translate(155,68)">
+        <circle r="8.2" fill="#14111f" stroke="url(#bezel-metal)" stroke-width="1.5" />
+        <circle r="4.8" fill="url(#node-plum)" />
+        <circle cx="-1.4" cy="-1.4" r="1.3" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+      <g transform="translate(155,132)">
+        <circle r="8.2" fill="#14111f" stroke="url(#bezel-metal)" stroke-width="1.5" />
+        <circle r="4.8" fill="url(#node-plum)" />
+        <circle cx="-1.4" cy="-1.4" r="1.3" fill="#ffffff" fill-opacity="0.75" />
+      </g>
+    </g>
+
+    
+    <g filter="url(#inner-depth)">
+      
+      <circle cx="100" cy="100" r="39.5" stroke="#8c96a8" stroke-opacity="0.38" stroke-width="1.1" stroke-dasharray="16 9 4 9" />
+
+      
+      <circle cx="100" cy="100" r="33.5" fill="#0d0f17" stroke="url(#bezel-metal)" stroke-width="3.2" />
+      <circle cx="100" cy="100" r="30.2" stroke="#eef2f6" stroke-opacity="0.25" stroke-width="0.65" />
+
+      
+      <g stroke="#cbd5e1" stroke-opacity="0.55" stroke-width="1">
+        <line x1="100" y1="64.5" x2="100" y2="68.5" />
+        <line x1="100" y1="131.5" x2="100" y2="135.5" />
+        <line x1="64.5" y1="100" x2="68.5" y2="100" />
+        <line x1="131.5" y1="100" x2="135.5" y2="100" />
+      </g>
+
+      
+      <circle cx="100" cy="100" r="28" fill="url(#chamber-well)" stroke="#05060a" stroke-width="1" />
+    </g>
+
+    
+    <g clip-path="url(#chamber-clip)">
+      <circle cx="100" cy="106" r="19" fill="#7c6899" fill-opacity="0.16" filter="url(#soft-glow)" />
+      <circle cx="100" cy="100" r="27.5" stroke="#94a3b8" stroke-opacity="0.12" stroke-width="1.2" />
+    </g>
+
+    
+    <g filter="url(#inner-depth)">
+      <path d="M100,77.5 C100,77.5 114.5,96 114.5,107 C114.5,115.2 108,121.5 100,121.5 C92,121.5 85.5,115.2 85.5,107 C85.5,96 100,77.5 100,77.5 Z" fill="url(#drop-base)" />
+
+      
+      <g clip-path="url(#drop-clip)">
+        <polygon points="100,77.5 84,106.5 100,106.5" fill="url(#drop-facet-ul)" />
+        <polygon points="100,77.5 116,106.5 100,106.5" fill="url(#drop-facet-ur)" />
+        <polygon points="84,106.5 100,122.5 100,106.5" fill="url(#drop-facet-ll)" />
+        <polygon points="116,106.5 100,122.5 100,106.5" fill="url(#drop-facet-lr)" />
+
+        
+        <path d="M100,77.5 L100,121.5 M85.5,106.5 L114.5,106.5" stroke="#e2dff0" stroke-opacity="0.28" stroke-width="0.6" />
+        <path d="M100,77.5 L92,106.5 L100,121.5" stroke="#f1f5f9" stroke-opacity="0.22" stroke-width="0.55" fill="none" />
+      </g>
+
+      
+      <path d="M100,77.5 C100,77.5 114.5,96 114.5,107 C114.5,115.2 108,121.5 100,121.5 C92,121.5 85.5,115.2 85.5,107 C85.5,96 100,77.5 100,77.5 Z" stroke="#d4cce3" stroke-opacity="0.65" stroke-width="0.9" />
+    </g>
+
+    
+    <g filter="url(#soft-glow)">
+      <circle cx="100" cy="106.5" r="8.5" fill="url(#core-spark)" />
+      <path d="M100,100.5 L101.4,105.1 L106,106.5 L101.4,107.9 L100,112.5 L98.6,107.9 L94,106.5 L98.6,105.1 Z" fill="#f8fafc" fill-opacity="0.92" />
+    </g>
   </g>
+
+  
+  <polygon points="100,3 184,51.5 184,148.5 100,197 16,148.5 16,51.5" stroke="url(#rim-outer)" stroke-width="2" stroke-linejoin="miter" />
+  <polygon points="100,5 182.3,52.5 182.3,147.5 100,195 17.7,147.5 17.7,52.5" stroke="#080a0f" stroke-opacity="0.65" stroke-width="0.8" />
 </svg>
