@@ -20,6 +20,7 @@ defmodule Inference.Adapters.Shared do
   def request_opts(%Client{} = client, %Request{} = request) do
     client.defaults
     |> Keyword.merge(request.options)
+    |> Keyword.delete(:require_local)
     |> maybe_put(:model, request.model || client.model)
     |> maybe_put(:temperature, request.temperature)
     |> maybe_put(:top_p, request.top_p)

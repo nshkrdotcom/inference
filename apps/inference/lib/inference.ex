@@ -14,6 +14,7 @@ defmodule Inference do
     Error,
     Execution,
     GovernedAuthority,
+    Locality,
     ManagedResult,
     Request
   }
@@ -31,6 +32,35 @@ defmodule Inference do
   def capabilities(%Client{} = client), do: Adapter.capabilities(client)
 
   @doc """
+  Reports whether a client or URL targets a `:local` (loopback) or `:remote`
+  endpoint.
+  """
+  @spec locality(Client.t() | String.t() | URI.t()) :: Locality.t()
+  def locality(target), do: Locality.locality(target)
+
+  @doc """
+  Returns `true` if a client or URL targets a loopback endpoint.
+  """
+  @spec local?(Client.t() | String.t() | URI.t()) :: boolean()
+  def local?(target), do: Locality.local?(target)
+
+  @doc """
+  Probes endpoint health when the client's adapter supports `health/1`.
+  """
+  @spec health(Client.t()) :: {:ok, map()} | {:error, Error.t()}
+  def health(%Client{} = client) do
+    with :ok <- ensure_adapter(client.adapter, :health, 1),
+         :ok <- Client.validate_adapter_kind(client) do
+      client.adapter.health(client)
+      |> ManagedResult.sanitize(client)
+    end
+  rescue
+    exception ->
+      {:error, Error.adapter_exception(exception, adapter: client.adapter)}
+      |> ManagedResult.sanitize(client)
+  end
+
+  @doc """
   Builds a client or raises when invalid.
   """
   @spec client!(keyword() | map()) :: Client.t()
@@ -44,6 +74,7 @@ defmodule Inference do
   def complete(%Client{} = client, input, opts \\ []) do
     with {:ok, request} <- Request.new(input, opts),
          :ok <- GovernedAuthority.reject_direct_request_options(client, request),
+         :ok <- Locality.enforce(client, request, opts),
          :ok <- ensure_adapter(client.adapter, :complete, 2),
          :ok <- Client.validate_adapter_kind(client) do
       client.adapter.complete(client, request)
@@ -63,6 +94,7 @@ defmodule Inference do
   def stream(%Client{} = client, input, opts \\ []) do
     with {:ok, request} <- Request.new(input, opts),
          :ok <- GovernedAuthority.reject_direct_request_options(client, request),
+         :ok <- Locality.enforce(client, request, opts),
          :ok <- ensure_adapter(client.adapter, :stream, 2),
          :ok <- Client.validate_adapter_kind(client) do
       client.adapter.stream(client, request)

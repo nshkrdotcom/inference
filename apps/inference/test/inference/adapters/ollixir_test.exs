@@ -1,0 +1,209 @@
+defmodule Inference.Adapters.OllixirTest do
+  use ExUnit.Case, async: true
+
+  alias Inference.Adapters.Ollixir, as: OllixirAdapter
+  alias Inference.{Capability, Error, Response, StreamEvent}
+
+  defmodule FakeOllixir do
+    def init(opts) do
+      %{base_url: Keyword.fetch!(opts, :base_url), api_key: Keyword.get(opts, :api_key)}
+    end
+
+    def base_url(%{base_url: url}), do: url
+
+    def locality(%{base_url: url}), do: Inference.Locality.locality(url)
+
+    def version(_client), do: {:ok, %{"version" => "0.40.21"}}
+
+    def chat(client, params) do
+      if test_pid = Process.get(:ollixir_test_pid) do
+        send(test_pid, {:ollixir_chat, client, params})
+      end
+
+      case Keyword.get(params, :model) do
+        "error-401" ->
+          {:error,
+           %{
+             __struct__: Ollixir.ResponseError,
+             status: 401,
+             message: "unauthorized"
+           }}
+
+        "error-conn" ->
+          {:error,
+           %{
+             __struct__: Ollixir.ConnectionError,
+             message: "connection refused"
+           }}
+
+        model ->
+          chat_reply(model, params)
+      end
+    end
+
+    defp chat_reply(model, params) do
+      if Keyword.get(params, :stream) do
+        {:ok,
+         [
+           %{"model" => model, "message" => %{"content" => "Hello "}, "done" => false},
+           %{"model" => model, "message" => %{"content" => "Ollama"}, "done" => false},
+           %{
+             "model" => model,
+             "message" => %{"content" => ""},
+             "done" => true,
+             "done_reason" => "stop",
+             "prompt_eval_count" => 8,
+             "eval_count" => 4
+           }
+         ]}
+      else
+        content =
+          if is_nil(Keyword.get(params, :format)),
+            do: "Hello from Ollama",
+            else: ~s({"answer":"ok"})
+
+        {:ok,
+         %{
+           "model" => model,
+           "message" => %{
+             "role" => "assistant",
+             "content" => content,
+             "thinking" => "brief thought",
+             "tool_calls" => []
+           },
+           "done" => true,
+           "done_reason" => "stop",
+           "prompt_eval_count" => 10,
+           "eval_count" => 5
+         }}
+      end
+    end
+  end
+
+  setup do
+    Process.put(:ollixir_test_pid, self())
+    on_exit(fn -> Process.delete(:ollixir_test_pid) end)
+    :ok
+  end
+
+  test "reports local_model_endpoint kind, capabilities, locality, and health" do
+    assert OllixirAdapter.provider_kind() == :local_model_endpoint
+
+    client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        provider: :ollama,
+        model: "qwen3:14b",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert Inference.locality(client) == :local
+    caps = Inference.capabilities(client)
+    assert Capability.supported?(caps, :complete)
+    assert Capability.supported?(caps, :stream)
+    assert Capability.supported?(caps, :json_object)
+    assert Capability.supported?(caps, :json_schema)
+    assert Capability.supported?(caps, :health)
+
+    assert {:ok, %{status: :ok, version: "0.40.21", locality: :local}} = Inference.health(client)
+  end
+
+  test "completes chat requests and maps options, json_schema, usage, and metadata" do
+    client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        provider: :ollama,
+        model: "qwen3:14b",
+        defaults: [temperature: 0.2],
+        adapter_opts: [
+          base_url: "http://127.0.0.1:11434",
+          ollixir_module: FakeOllixir
+        ]
+      )
+
+    schema = %{
+      "type" => "object",
+      "properties" => %{"answer" => %{"type" => "string"}},
+      "required" => ["answer"]
+    }
+
+    assert {:ok, %Response{} = response} =
+             Inference.complete(
+               client,
+               [%{role: :system, content: "Be JSON."}, %{role: :user, content: "Say ok"}],
+               max_tokens: 64,
+               response_format: {:json_schema, %{name: "reply", schema: schema, strict: true}},
+               require_local: true
+             )
+
+    assert response.text == ~s({"answer":"ok"})
+    assert response.object == %{"answer" => "ok"}
+    assert response.finish_reason == "stop"
+    assert response.usage == %{prompt_tokens: 10, completion_tokens: 5, total_tokens: 15}
+    assert response.metadata.locality == :local
+    assert response.metadata.thinking == "brief thought"
+
+    assert_receive {:ollixir_chat, %{base_url: "http://127.0.0.1:11434"}, params}
+    assert params[:model] == "qwen3:14b"
+    assert params[:format] == schema
+    assert params[:options][:num_predict] == 64
+    assert params[:options][:temperature] == 0.2
+    refute Keyword.has_key?(params, :require_local)
+  end
+
+  test "streams delta and done events" do
+    client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "qwen3:14b",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:ok, stream} = Inference.stream(client, "hi")
+    events = Enum.to_list(stream)
+
+    assert [
+             %StreamEvent{type: :delta, data: "Hello "},
+             %StreamEvent{type: :delta, data: "Ollama"},
+             %StreamEvent{
+               type: :done,
+               data: %{
+                 finish_reason: "stop",
+                 usage: %{prompt_tokens: 8, completion_tokens: 4, total_tokens: 12}
+               }
+             }
+           ] = events
+  end
+
+  test "normalizes Ollixir errors and reports missing dependency" do
+    auth_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "error-401",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:error, %Error{category: :missing_credentials}} =
+             Inference.complete(auth_client, "hi")
+
+    conn_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "error-conn",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:error, %Error{category: :provider_error, reason: :connection_error}} =
+             Inference.complete(conn_client, "hi")
+
+    missing_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "qwen3:14b",
+        adapter_opts: [ollixir_module: NonExistentOllixirModule]
+      )
+
+    assert {:error, %Error{category: :missing_dependency}} =
+             Inference.complete(missing_client, "hi")
+  end
+end

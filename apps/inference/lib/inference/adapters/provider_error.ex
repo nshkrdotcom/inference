@@ -12,6 +12,10 @@ defmodule Inference.Adapters.ProviderError do
 
   @asm_error ASM.Error
   @gemini_error Gemini.Error
+  @ollixir_connection_error Ollixir.ConnectionError
+  @ollixir_request_error Ollixir.RequestError
+  @ollixir_response_error Ollixir.ResponseError
+  @llama_cpp_error LlamaCppSdk.Error
 
   # ASM.Error kind -> Inference.Error category
   # (/home/home/p/g/n/agent_session_manager/lib/asm/error.ex)
@@ -51,6 +55,28 @@ defmodule Inference.Adapters.ProviderError do
 
   def normalize(%{__struct__: @gemini_error} = reason, metadata),
     do: gemini_error(reason, metadata)
+
+  def normalize(%{__struct__: @ollixir_request_error} = reason, metadata) do
+    Error.new(:invalid, :request_error, message_of(reason), provider_metadata(reason, metadata))
+  end
+
+  def normalize(%{__struct__: @ollixir_connection_error} = reason, metadata) do
+    Error.new(
+      :provider_error,
+      :connection_error,
+      message_of(reason),
+      provider_metadata(reason, metadata)
+    )
+  end
+
+  def normalize(%{__struct__: @ollixir_response_error} = reason, metadata) do
+    status = Map.get(reason, :status)
+    meta = reason |> provider_metadata(metadata) |> maybe_put(:provider_http_status, status)
+    Error.new(http_status_category(status), :response_error, message_of(reason), meta)
+  end
+
+  def normalize(%{__struct__: @llama_cpp_error} = reason, metadata),
+    do: llama_cpp_error(reason, metadata)
 
   def normalize(%{__struct__: _module} = reason, metadata) do
     Error.new(
@@ -102,6 +128,35 @@ defmodule Inference.Adapters.ProviderError do
       category = Map.get(@gemini_status_categories, http_status) -> category
       category = Map.get(@gemini_categories, type) -> category
       is_integer(http_status) and http_status >= 400 and http_status < 500 -> :invalid
+      true -> :provider_error
+    end
+  end
+
+  defp llama_cpp_error(reason, metadata) do
+    type = Map.get(reason, :type)
+    status = Map.get(reason, :status)
+
+    meta =
+      reason
+      |> provider_metadata(metadata)
+      |> Keyword.put(:provider_error_type, type)
+      |> maybe_put(:provider_http_status, status)
+
+    category =
+      case type do
+        :request -> :invalid
+        :decode -> :invalid_response
+        :http -> http_status_category(status)
+        _other -> :provider_error
+      end
+
+    Error.new(category, reason_atom(type), message_of(reason), meta)
+  end
+
+  defp http_status_category(status) do
+    cond do
+      category = Map.get(@gemini_status_categories, status) -> category
+      is_integer(status) and status >= 400 and status < 500 -> :invalid
       true -> :provider_error
     end
   end

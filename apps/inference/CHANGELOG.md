@@ -1,9 +1,13 @@
 # Changelog
 
-## Unreleased
+## [0.6.0] - 2026-12-05
 
+- Add optional `Inference.Adapters.Ollixir` and `Inference.Adapters.LlamaCpp` adapters supporting chat completions, streaming, structured JSON output, GBNF grammar (llama.cpp), health probes, and normalized provider errors without adding runtime dependencies to `:inference`.
+- Add first-class endpoint locality inspection (`Inference.Locality`, `Inference.locality/1`, `Inference.local?/1`) derived from the resolved host (`localhost`, `127.0.0.0/8`, `::1` for `:local`; `:remote` otherwise) and fail-closed `require_local: true` enforcement (`:remote_endpoint_disallowed`).
+- Add optional `Inference.health/1` facade and `locality/1` / `health/1` adapter callbacks.
 - Add optional adapter lifecycle handling through execution handles and demand-driven streams. Existing complete and stream calls keep their behavior.
 - Accept managed cancellation error categories and retain a redacted settlement projection.
+- Validate cleanly on Elixir 1.20 / OTP 29 with all development dependencies updated to latest Hex releases.
 
 ## [0.5.3] - 2026-11-25
 
@@ -115,6 +119,7 @@
   prompt text without forwarding internal `:prompt` options to Agent Session
   Manager.
 
+[0.6.0]: https://github.com/nshkrdotcom/inference/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/nshkrdotcom/inference/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/nshkrdotcom/inference/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/nshkrdotcom/inference/compare/v0.5.0...v0.5.1

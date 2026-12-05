@@ -33,7 +33,7 @@ Add `:inference` to the application that wants the shared contract:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.5.3"}
+    {:inference, "~> 0.6.0"}
   ]
 end
 ```
@@ -43,16 +43,20 @@ Provider-specific dependencies are opt-in. For example:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.5.3"},
+    {:inference, "~> 0.6.0"},
+    {:ollixir, "~> 0.2.1"},
+    {:llama_cpp_sdk, "~> 0.2.0"},
     {:gemini_ex, "..."},
     {:agent_session_manager, "..."}
   ]
 end
 ```
 
-The initial package ships adapter modules, not separate adapter packages:
+The package ships adapter modules, not separate adapter packages:
 
 - `Inference.Adapters.Mock`
+- `Inference.Adapters.Ollixir`
+- `Inference.Adapters.LlamaCpp`
 - `Inference.Adapters.ASM`
 - `Inference.Adapters.GeminiEx`
 - `Inference.Adapters.ReqLlmNext`
@@ -113,6 +117,11 @@ Requests can also be built explicitly:
   adapters require an explicit opt-in — `Inference.Client.agent_session!/1`, or
   `admitted_kinds: [:agent_session]` — so a generic inference caller cannot
   silently flatten a stateful coding-agent session.
+- Endpoint locality (`Inference.locality/1`, `Inference.local?/1`) is derived
+  from the resolved endpoint host (`127.0.0.0/8`, `localhost`, or `::1` for
+  `:local`; `:remote` otherwise), never from the adapter name. Passing
+  `require_local: true` fails closed with `:remote_endpoint_disallowed` before
+  any non-loopback dispatch.
 - `Inference.Request.response_format` is a closed union: `nil`, `:text`,
   `{:json, :object}`, or
   `{:json_schema, %{name: name, schema: schema, strict: strict?}}`. Every

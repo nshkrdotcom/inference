@@ -56,17 +56,51 @@ adapter dispatch. Admission never relies on a module name.
 
 ## Adapter Modules
 
-The initial package includes:
+The package includes:
 
 - `Inference.Adapters.Mock`
+- `Inference.Adapters.Ollixir`
+- `Inference.Adapters.LlamaCpp`
 - `Inference.Adapters.ASM`
 - `Inference.Adapters.GeminiEx`
 - `Inference.Adapters.ReqLlmNext`
 - `Inference.Adapters.ReqLLM`
 
-The four model adapters report `:model_endpoint`. ASM reports
-`:agent_session`. `:local_model_endpoint` is reserved for a later
-provider-neutral self-hosted endpoint adapter.
+`Ollixir` and `LlamaCpp` report `:local_model_endpoint` (admitted by default),
+the four cloud/mock adapters report `:model_endpoint`, and `ASM` reports
+`:agent_session`.
+
+## Endpoint Locality & `require_local: true`
+
+Locality is determined from the resolved endpoint host, never from the adapter
+name alone — for example, `Inference.Adapters.Ollixir` can target either
+`http://127.0.0.1:11434` (`:local`) or a remote Ollama host (`:remote`).
+
+```elixir
+local_ollama =
+  Inference.client!(
+    adapter: Inference.Adapters.Ollixir,
+    model: "qwen3:14b",
+    adapter_opts: [base_url: "http://127.0.0.1:11434"]
+  )
+
+Inference.locality(local_ollama) #=> :local
+{:ok, _resp} = Inference.complete(local_ollama, "Hello", require_local: true)
+
+remote_ollama =
+  Inference.client!(
+    adapter: Inference.Adapters.Ollixir,
+    model: "qwen3:14b",
+    adapter_opts: [base_url: "https://ollama.example.com"]
+  )
+
+Inference.locality(remote_ollama) #=> :remote
+{:error, %Inference.Error{reason: :remote_endpoint_disallowed}} =
+  Inference.complete(remote_ollama, "Sensitive data", require_local: true)
+```
+
+Adapters may also implement optional `health/1` and `locality/1` callbacks,
+exposed via `Inference.health/1`, `Inference.locality/1`, and `Inference.local?/1`.
 
 Only the mock adapter is fully self-contained. Other adapters require the
 consuming application or live example script to install the underlying provider

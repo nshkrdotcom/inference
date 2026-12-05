@@ -8,15 +8,45 @@ dependencies. It does not mean this repository publishes a package per adapter.
 No extra dependency is required:
 
 ```elixir
-{:inference, "~> 0.5.3"}
+{:inference, "~> 0.6.0"}
 ```
+
+## Ollixir (Local or Remote Ollama)
+
+Install `ollixir` in the consuming app:
+
+```elixir
+{:inference, "~> 0.6.0"},
+{:ollixir, "~> 0.2.1"}
+```
+
+Use `Inference.Adapters.Ollixir` with `adapter_opts: [base_url: "http://127.0.0.1:11434"]`
+(default loopback) or a remote Ollama host URL. Supports chat completions,
+streaming (`:delta` / `:done` events), structured JSON (`{:json, :object}` and
+`{:json_schema, ...}`), `Inference.health/1`, and endpoint-based locality
+enforcement (`require_local: true`).
+
+## LlamaCppSdk (Local or Remote `llama-server`)
+
+Install `llama_cpp_sdk` in the consuming app:
+
+```elixir
+{:inference, "~> 0.6.0"},
+{:llama_cpp_sdk, "~> 0.2.0"}
+```
+
+Use `Inference.Adapters.LlamaCpp` in client-only HTTP/SSE mode against a running
+`llama-server` or `llama-server.exe` (`adapter_opts: [base_url: "http://127.0.0.1:8080"]`).
+Supports chat completions, SSE streaming, structured JSON (`{:json, :object}` and
+`{:json_schema, ...}`), GBNF `grammar`, reasoning options, `Inference.health/1`,
+and endpoint-based locality enforcement (`require_local: true`).
 
 ## GeminiEx
 
 Install the direct Gemini API SDK in the consuming app:
 
 ```elixir
-{:inference, "~> 0.5.3"},
+{:inference, "~> 0.6.0"},
 {:gemini_ex, "..."}
 ```
 
@@ -29,7 +59,7 @@ route for this adapter.
 Install Agent Session Manager in the consuming app:
 
 ```elixir
-{:inference, "~> 0.5.3"},
+{:inference, "~> 0.6.0"},
 {:agent_session_manager, "~> 0.17.7"},
 {:claude_agent_sdk, "~> 0.21.2"} # for the Claude SDK lane
 ```
@@ -89,7 +119,7 @@ overrides the runtime module.
 Install ReqLlmNext where broad hosted-provider coverage is needed:
 
 ```elixir
-{:inference, "~> 0.5.3"},
+{:inference, "~> 0.6.0"},
 {:req_llm_next, "..."}
 ```
 
@@ -101,7 +131,7 @@ Use `Inference.Adapters.ReqLlmNext`.
 ReqLlmNext for new broad hosted-provider work.
 
 ```elixir
-{:inference, "~> 0.5.3"},
+{:inference, "~> 0.6.0"},
 {:req_llm, "~> 1.31.0"}
 ```
 

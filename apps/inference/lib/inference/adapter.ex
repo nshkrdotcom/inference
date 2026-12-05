@@ -32,7 +32,18 @@ defmodule Inference.Adapter do
   """
   @callback capabilities(Inference.Client.t()) :: [Inference.Capability.t()]
 
-  @optional_callbacks stream: 2, credential_mode: 0, capabilities: 1
+  @doc """
+  Reports whether the configured client targets a `:local` (loopback) or
+  `:remote` endpoint.
+  """
+  @callback locality(Inference.Client.t()) :: Inference.Locality.t()
+
+  @doc """
+  Probes endpoint readiness/health for the configured client.
+  """
+  @callback health(Inference.Client.t()) :: {:ok, map()} | {:error, Inference.Error.t()}
+
+  @optional_callbacks stream: 2, credential_mode: 0, capabilities: 1, locality: 1, health: 1
 
   @doc "Returns the closed set of valid provider kinds."
   @spec provider_kinds() :: [provider_kind()]

@@ -11,6 +11,7 @@ defmodule Inference.Execution do
     ExecutionAdapter,
     ExecutionStream,
     GovernedAuthority,
+    Locality,
     ManagedResult,
     Request
   }
@@ -38,6 +39,7 @@ defmodule Inference.Execution do
          {:ok, request} <- Request.new(input, Keyword.drop(opts, @control_keys)),
          :ok <- ensure_no_request_controls(request),
          :ok <- GovernedAuthority.reject_direct_request_options(client, request),
+         :ok <- Locality.enforce(client, request, opts),
          :ok <- Client.validate_adapter_kind(client),
          :ok <- ensure_lifecycle(client.adapter),
          :ok <- ensure_stop_capabilities(client, control),

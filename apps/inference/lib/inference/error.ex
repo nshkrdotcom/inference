@@ -62,6 +62,21 @@ defmodule Inference.Error do
   end
 
   @doc """
+  Reports that a caller enforced `require_local: true` against a non-loopback endpoint.
+  """
+  @spec remote_endpoint_disallowed(keyword()) :: t()
+  def remote_endpoint_disallowed(metadata \\ []) do
+    message =
+      Keyword.get(
+        metadata,
+        :message,
+        "remote endpoint disallowed when require_local is true"
+      )
+
+    new(:invalid, :remote_endpoint_disallowed, message, metadata)
+  end
+
+  @doc """
   Reports that an adapter cannot map a declared `Inference.ResponseFormat`.
 
   Adapters return this instead of silently dropping the declared format.

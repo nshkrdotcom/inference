@@ -1,7 +1,7 @@
 defmodule Inference.MixProject do
   use Mix.Project
 
-  @version "0.5.3"
+  @version "0.6.0"
   @source_url "https://github.com/nshkrdotcom/inference"
   @homepage_url "https://hex.pm/packages/inference"
   @docs_url "https://hexdocs.pm/inference"
@@ -128,6 +128,9 @@ defmodule Inference.MixProject do
           Inference.Response,
           Inference.Client,
           Inference.Adapter,
+          Inference.Locality,
+          Inference.Execution,
+          Inference.ExecutionAdapter,
           Inference.GovernedAuthority,
           Inference.Capability,
           Inference.ResponseFormat,
@@ -138,6 +141,8 @@ defmodule Inference.MixProject do
         ],
         Adapters: [
           Inference.Adapters.Mock,
+          Inference.Adapters.Ollixir,
+          Inference.Adapters.LlamaCpp,
           Inference.Adapters.ASM,
           Inference.Adapters.GeminiEx,
           Inference.Adapters.GeminiExManaged,
