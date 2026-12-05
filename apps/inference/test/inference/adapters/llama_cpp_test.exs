@@ -115,10 +115,11 @@ defmodule Inference.Adapters.LlamaCppTest do
 
     assert Inference.locality(client) == :local
     caps = Inference.capabilities(client)
-    assert Capability.supported?(caps, :complete)
-    assert Capability.supported?(caps, :stream)
-    assert Capability.supported?(caps, :json_object)
-    assert Capability.supported?(caps, :json_schema)
+    assert Capability.supported?(caps, :response_format_text)
+    assert Capability.supported?(caps, :response_format_json_object)
+    assert Capability.supported?(caps, :response_format_json_schema)
+    assert Capability.supported?(caps, :tools)
+    assert Capability.supported?(caps, :streaming)
     assert Capability.supported?(caps, :grammar)
     assert Capability.supported?(caps, :health)
 

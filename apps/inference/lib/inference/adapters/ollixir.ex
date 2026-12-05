@@ -60,10 +60,11 @@ defmodule Inference.Adapters.Ollixir do
     support = if Code.ensure_loaded?(module), do: :supported, else: :unknown
 
     [
-      Capability.new(:complete, support),
-      Capability.new(:stream, support),
-      Capability.new(:json_object, support),
-      Capability.new(:json_schema, support),
+      Capability.new(:response_format_text, support),
+      Capability.new(:response_format_json_object, support),
+      Capability.new(:response_format_json_schema, support),
+      Capability.new(:tools, support),
+      Capability.new(:streaming, support),
       Capability.new(:health, support)
     ]
   end

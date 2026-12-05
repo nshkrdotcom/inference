@@ -8,6 +8,34 @@ underlying library before running them.
 
 Run examples from the repository root with `elixir`, not `mix test`.
 
+## Local Inference (Ollixir & LlamaCppSdk)
+
+These examples automatically use sibling local checkouts (`../ollixir`,
+`../llama_cpp_sdk`) during local development and fall back to Hex packages
+(`ollixir ~> 0.2.1`, `llama_cpp_sdk ~> 0.2.0`) when run standalone.
+
+### Ollixir (Local or Remote Ollama)
+
+Start Ollama (`ollama serve` on Linux/WSL, or install via `winget install Ollama.Ollama`
+on Windows) with at least one pulled model:
+
+```bash
+elixir examples/live_ollixir.exs
+```
+
+### LlamaCppSdk (Local or Remote `llama-server`)
+
+Start `llama-server` (`llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 8080 -ngl 99 -c 8192 --jinja`
+on Linux/WSL, or `llama-server.exe` via `winget install ggml.llamacpp` on Windows):
+
+```bash
+elixir examples/live_llama_cpp.exs
+```
+
+Both scripts verify live health, loopback locality, completion, streaming,
+structured outputs (plus GBNF grammar for `llama-server`), and confirm that
+`require_local: true` fails closed against remote endpoints.
+
 ## Concurrent Provider Race
 
 The text race launches GeminiEx, Claude Agent SDK through ASM, and Codex SDK

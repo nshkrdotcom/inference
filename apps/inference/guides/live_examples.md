@@ -8,7 +8,30 @@ available.
 Run examples from the repository root:
 
 ```bash
+elixir examples/live_ollixir.exs
+elixir examples/live_llama_cpp.exs
 elixir examples/live_gemini_ex.exs
+```
+
+## Ollixir (Ollama)
+
+Requires a running Ollama server (`http://127.0.0.1:11434` by default) and at
+least one pulled model:
+
+```bash
+# Linux / WSL: ollama serve && ollama pull qwen3:4b
+# Windows: winget install Ollama.Ollama && ollama pull qwen3:4b
+elixir examples/live_ollixir.exs
+```
+
+## LlamaCppSdk (`llama-server`)
+
+Requires a running `llama-server` (`http://127.0.0.1:8080` by default):
+
+```bash
+# Linux / WSL: llama-server -m /path/to/model.gguf --host 127.0.0.1 --port 8080 -ngl 99 -c 8192 --jinja
+# Windows: winget install ggml.llamacpp && llama-server.exe -m C:\models\model.gguf --host 127.0.0.1 --port 8080 -ngl 99 -c 8192 --jinja
+elixir examples/live_llama_cpp.exs
 ```
 
 ## GeminiEx

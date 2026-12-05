@@ -1,7 +1,17 @@
 defmodule InferenceTestkitTest do
   use ExUnit.Case, async: true
 
-  alias Inference.Adapters.{ASM, GeminiEx, GeminiExManaged, Mock, ReqLLM, ReqLlmNext}
+  alias Inference.Adapters.{
+    ASM,
+    GeminiEx,
+    GeminiExManaged,
+    LlamaCpp,
+    Mock,
+    Ollixir,
+    ReqLLM,
+    ReqLlmNext
+  }
+
   alias Inference.Testkit.AdapterCase
 
   defmodule ConformanceGemini do
@@ -29,6 +39,35 @@ defmodule InferenceTestkitTest do
     def generate_text(_model_spec, _prompt, _opts), do: {:ok, %{text: "next reply"}}
   end
 
+  defmodule ConformanceOllixir do
+    @moduledoc false
+    def init(opts), do: %{base_url: Keyword.fetch!(opts, :base_url)}
+    def base_url(%{base_url: url}), do: url
+    def locality(%{base_url: url}), do: Inference.Locality.locality(url)
+
+    def chat(_client, _params),
+      do: {:ok, %{"message" => %{"content" => ~s({"answer":"42"})}, "done" => true}}
+  end
+
+  defmodule ConformanceLlamaCpp do
+    @moduledoc false
+    def new(opts), do: %{base_url: Keyword.fetch!(opts, :base_url)}
+    def base_url(%{base_url: url}), do: url
+    def locality(%{base_url: url}), do: Inference.Locality.locality(url)
+
+    def chat(_client, _payload),
+      do:
+        %{choices: []}
+        |> then(fn _ ->
+          {:ok,
+           %{
+             "choices" => [
+               %{"message" => %{"content" => ~s({"answer":"42"})}, "finish_reason" => "stop"}
+             ]
+           }}
+        end)
+  end
+
   test "mock adapter satisfies basic text completion helper" do
     response =
       AdapterCase.assert_text_completion(Mock, adapter_opts: [response_text: "testkit ok"])
@@ -51,6 +90,8 @@ defmodule InferenceTestkitTest do
     for {adapter, opts} <- [
           {Mock, [adapter_opts: [response_object: %{"answer" => "42"}]]},
           {Mock, []},
+          {Ollixir, [adapter_opts: [ollixir_module: ConformanceOllixir]]},
+          {LlamaCpp, [adapter_opts: [llama_cpp_module: ConformanceLlamaCpp]]},
           {GeminiEx, [adapter_opts: [gemini_module: ConformanceGemini]]},
           {ASM, [adapter_opts: [asm_module: ConformanceASM]]},
           {ReqLLM, [adapter_opts: [req_llm_module: ConformanceReqLLM]]},
@@ -69,10 +110,12 @@ defmodule InferenceTestkitTest do
       :streaming
     ]
 
-    for adapter <- [ASM, GeminiEx, GeminiExManaged] do
+    for adapter <- [ASM, GeminiEx, GeminiExManaged, Ollixir, LlamaCpp] do
       AdapterCase.assert_capability_contract(adapter, require: required)
     end
 
     AdapterCase.assert_capability_contract(ASM, require: [:completion_only])
+    AdapterCase.assert_capability_contract(Ollixir, require: [:health])
+    AdapterCase.assert_capability_contract(LlamaCpp, require: [:grammar, :health])
   end
 end
