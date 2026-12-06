@@ -135,6 +135,7 @@ defmodule Inference.Adapters.ProviderError do
   defp llama_cpp_error(reason, metadata) do
     type = Map.get(reason, :type)
     status = Map.get(reason, :status)
+    inner_reason = Map.get(reason, :reason)
 
     meta =
       reason
@@ -142,16 +143,24 @@ defmodule Inference.Adapters.ProviderError do
       |> Keyword.put(:provider_error_type, type)
       |> maybe_put(:provider_http_status, status)
 
-    category =
-      case type do
-        :request -> :invalid
-        :decode -> :invalid_response
-        :http -> http_status_category(status)
-        _other -> :provider_error
-      end
+    {category, normalized_reason} = llama_cpp_error_classification(type, status, inner_reason)
 
-    Error.new(category, reason_atom(type), message_of(reason), meta)
+    Error.new(category, normalized_reason, message_of(reason), meta)
   end
+
+  defp llama_cpp_error_classification(:request, _status, _inner), do: {:invalid, :request}
+  defp llama_cpp_error_classification(:decode, _status, _inner), do: {:invalid_response, :decode}
+
+  defp llama_cpp_error_classification(:http, status, _inner),
+    do: {http_status_category(status), :http}
+
+  defp llama_cpp_error_classification(:stream, _status, :timeout), do: {:timeout, :timeout}
+
+  defp llama_cpp_error_classification(:stream, _status, :incomplete_stream),
+    do: {:invalid_response, :incomplete_stream}
+
+  defp llama_cpp_error_classification(type, _status, _inner),
+    do: {:provider_error, reason_atom(type)}
 
   defp http_status_category(status) do
     cond do

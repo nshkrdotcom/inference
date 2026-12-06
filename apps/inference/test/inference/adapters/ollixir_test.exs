@@ -36,6 +36,104 @@ defmodule Inference.Adapters.OllixirTest do
              message: "connection refused"
            }}
 
+        "stream-tools" ->
+          {:ok,
+           [
+             %{
+               "model" => "stream-tools",
+               "message" => %{
+                 "content" => "",
+                 "tool_calls" => [
+                   %{
+                     "id" => "call_1",
+                     "type" => "function",
+                     "function" => %{
+                       "name" => "get_weather",
+                       "arguments" => %{"city" => "Honolulu"}
+                     }
+                   },
+                   %{
+                     "id" => "call_2",
+                     "function" => %{
+                       "name" => "get_time",
+                       "arguments" => ~s({"tz":"HST"})
+                     }
+                   }
+                 ]
+               },
+               "done" => false
+             },
+             %{
+               "model" => "stream-tools",
+               "message" => %{"content" => ""},
+               "done" => true,
+               "done_reason" => "stop",
+               "prompt_eval_count" => 12,
+               "eval_count" => 6
+             }
+           ]}
+
+        "stream-bad-tool" ->
+          {:ok,
+           [
+             %{
+               "model" => "stream-bad-tool",
+               "message" => %{
+                 "content" => "",
+                 "tool_calls" => [
+                   %{
+                     "id" => "call_bad",
+                     "function" => %{"name" => "get_weather", "arguments" => "{\"city\":"}
+                   }
+                 ]
+               },
+               "done" => false
+             },
+             %{
+               "model" => "stream-bad-tool",
+               "message" => %{"content" => ""},
+               "done" => true,
+               "done_reason" => "stop"
+             }
+           ]}
+
+        "stream-truncated" ->
+          {:ok,
+           [
+             %{
+               "model" => "stream-truncated",
+               "message" => %{
+                 "content" => "partial",
+                 "tool_calls" => [
+                   %{
+                     "id" => "call_1",
+                     "function" => %{
+                       "name" => "get_weather",
+                       "arguments" => %{"city" => "Honolulu"}
+                     }
+                   }
+                 ]
+               },
+               "done" => false
+             }
+           ]}
+
+        "stream-raises" ->
+          raising_stream =
+            Stream.resource(
+              fn -> :open end,
+              fn :open ->
+                raise %{
+                  __struct__: Ollixir.ConnectionError,
+                  __exception__: true,
+                  message: "socket closed mid-stream"
+                }
+              end,
+              fn _ -> :ok end
+            )
+
+          {:ok, raising_stream}
+
         model ->
           chat_reply(model, params)
       end
@@ -174,6 +272,100 @@ defmodule Inference.Adapters.OllixirTest do
                }
              }
            ] = events
+  end
+
+  test "emits complete :tool_call events before a single :done event" do
+    client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "stream-tools",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:ok, stream} = Inference.stream(client, "Check weather and time")
+    events = Enum.to_list(stream)
+
+    assert [
+             %StreamEvent{
+               type: :tool_call,
+               data: %{
+                 "id" => "call_1",
+                 "type" => "function",
+                 "function" => %{"name" => "get_weather", "arguments" => %{"city" => "Honolulu"}}
+               }
+             },
+             %StreamEvent{
+               type: :tool_call,
+               data: %{
+                 "id" => "call_2",
+                 "type" => "function",
+                 "function" => %{"name" => "get_time", "arguments" => %{"tz" => "HST"}}
+               }
+             },
+             %StreamEvent{
+               type: :done,
+               data: %{
+                 finish_reason: "stop",
+                 usage: %{prompt_tokens: 12, completion_tokens: 6, total_tokens: 18}
+               }
+             }
+           ] = events
+  end
+
+  test "rejects malformed tool calls and truncated or failing streams without emitting :done" do
+    bad_tool_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "stream-bad-tool",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:ok, bad_stream} = Inference.stream(bad_tool_client, "hi")
+    bad_events = Enum.to_list(bad_stream)
+
+    assert [
+             %StreamEvent{
+               type: :error,
+               data: %Error{category: :invalid_response, reason: :invalid_tool_call}
+             }
+           ] =
+             bad_events
+
+    truncated_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "stream-truncated",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:ok, truncated_stream} = Inference.stream(truncated_client, "hi")
+    truncated_events = Enum.to_list(truncated_stream)
+
+    assert [
+             %StreamEvent{type: :delta, data: "partial"},
+             %StreamEvent{
+               type: :error,
+               data: %Error{category: :invalid_response, reason: :incomplete_stream}
+             }
+           ] = truncated_events
+
+    raising_client =
+      Inference.client!(
+        adapter: OllixirAdapter,
+        model: "stream-raises",
+        adapter_opts: [ollixir_module: FakeOllixir]
+      )
+
+    assert {:ok, raising_stream} = Inference.stream(raising_client, "hi")
+    raising_events = Enum.to_list(raising_stream)
+
+    assert [
+             %StreamEvent{
+               type: :error,
+               data: %Error{category: :provider_error, reason: :connection_error}
+             }
+           ] =
+             raising_events
   end
 
   test "normalizes Ollixir errors and reports missing dependency" do

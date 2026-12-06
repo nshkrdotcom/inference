@@ -2,11 +2,19 @@ defmodule Inference.Locality do
   @moduledoc """
   Endpoint locality inspection and fail-closed `require_local` enforcement.
 
-  Locality is determined from the resolved endpoint host, never from the
-  adapter name alone. An endpoint is `:local` if and only if its host resolves
-  to a loopback address (`localhost`, `127.0.0.0/8`, or `::1`). Any other host,
+  Locality classifies the configured HTTP destination host, never the adapter
+  name alone. An endpoint is `:local` if and only if its configured host is a
+  loopback address (`localhost`, `127.0.0.0/8`, or `::1`). Any other host,
   wildcard bind address (`0.0.0.0`, `::`), missing endpoint, or invalid URL
   fails closed to `:remote`.
+
+  > #### Proxy & Forwarding Assumption
+  >
+  > `Inference.Locality` verifies the configured HTTP destination only. It does
+  > not inspect whether a local reverse proxy, SSH tunnel, or forwarding service
+  > listening on loopback routes inference traffic to a remote host. Deployments
+  > requiring strict on-machine inference must ensure loopback endpoints bind
+  > directly to local inference runtimes.
   """
 
   alias Inference.{Client, Error, Request}

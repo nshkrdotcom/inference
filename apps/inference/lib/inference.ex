@@ -32,14 +32,18 @@ defmodule Inference do
   def capabilities(%Client{} = client), do: Adapter.capabilities(client)
 
   @doc """
-  Reports whether a client or URL targets a `:local` (loopback) or `:remote`
-  endpoint.
+  Reports whether a client or URL is configured to target a `:local` (loopback)
+  or `:remote` HTTP destination.
+
+  Inspects the configured endpoint host only; does not detect local reverse
+  proxies or tunnels forwarding traffic remotely.
   """
   @spec locality(Client.t() | String.t() | URI.t()) :: Locality.t()
   def locality(target), do: Locality.locality(target)
 
   @doc """
-  Returns `true` if a client or URL targets a loopback endpoint.
+  Returns `true` if a client or URL is configured to target a loopback HTTP
+  endpoint (`localhost`, `127.0.0.0/8`, or `::1`).
   """
   @spec local?(Client.t() | String.t() | URI.t()) :: boolean()
   def local?(target), do: Locality.local?(target)

@@ -18,7 +18,7 @@ defmodule Inference.Adapters.Ollixir do
 
   @behaviour Inference.Adapter
 
-  alias Inference.Adapters.Shared
+  alias Inference.Adapters.{LocalStream, Shared}
   alias Inference.{Capability, Client, Error, Locality, Message, Request, StreamEvent}
 
   @default_base_url "http://127.0.0.1:11434"
@@ -284,30 +284,96 @@ defmodule Inference.Adapters.Ollixir do
   end
 
   defp normalize_stream(raw_stream) do
-    Stream.flat_map(raw_stream, fn chunk ->
-      message = fetch(chunk, :message) || %{}
-      content = fetch(message, :content)
-      done? = fetch(chunk, :done) == true
+    initial_acc = %{
+      tool_calls: [],
+      done?: false,
+      finish_reason: nil,
+      usage: nil,
+      last_raw: nil
+    }
 
-      events =
-        if is_binary(content) and content != "" do
-          [%StreamEvent{type: :delta, data: content, metadata: %{raw: chunk}}]
-        else
-          []
-        end
+    LocalStream.normalize(
+      raw_stream,
+      initial_acc,
+      __MODULE__,
+      &handle_stream_chunk/2,
+      &finalize_stream/1
+    )
+  end
 
-      if done? do
+  defp handle_stream_chunk(chunk, acc) do
+    message = fetch(chunk, :message) || %{}
+    events = delta_events(fetch(message, :content), chunk)
+    next_tool_calls = append_tool_calls(acc.tool_calls, fetch(message, :tool_calls), chunk)
+    done? = fetch(chunk, :done) == true
+    usage = extract_usage(chunk)
+
+    next_acc = %{
+      acc
+      | tool_calls: next_tool_calls,
+        done?: acc.done? or done?,
+        finish_reason: fetch(chunk, :done_reason) || acc.finish_reason,
+        usage: usage || acc.usage,
+        last_raw: chunk
+    }
+
+    {events, next_acc}
+  end
+
+  defp delta_events(content, chunk) when is_binary(content) and content != "" do
+    [%StreamEvent{type: :delta, data: content, metadata: %{raw: chunk}}]
+  end
+
+  defp delta_events(_content, _chunk), do: []
+
+  defp append_tool_calls(existing, calls, chunk) when is_list(calls) and calls != [] do
+    existing ++ Enum.map(calls, &{&1, chunk})
+  end
+
+  defp append_tool_calls(existing, _calls, _chunk), do: existing
+
+  defp finalize_stream(%{done?: false}) do
+    {:error,
+     LocalStream.incomplete_stream_error(
+       __MODULE__,
+       "Ollama stream ended before terminal done marker"
+     )}
+  end
+
+  defp finalize_stream(%{done?: true} = acc) do
+    case build_tool_call_events(acc.tool_calls) do
+      {:ok, tool_events} ->
         done_event = %StreamEvent{
           type: :done,
-          data: %{finish_reason: fetch(chunk, :done_reason), usage: extract_usage(chunk)},
-          metadata: %{raw: chunk}
+          data: %{finish_reason: acc.finish_reason, usage: acc.usage},
+          metadata: %{raw: acc.last_raw}
         }
 
-        events ++ [done_event]
-      else
-        events
+        {:ok, tool_events ++ [done_event]}
+
+      {:error, reason} ->
+        {:error,
+         LocalStream.invalid_tool_call_error(
+           __MODULE__,
+           "Ollama stream emitted an invalid or incomplete tool call (#{inspect(reason)})",
+           reason: reason
+         )}
+    end
+  end
+
+  defp build_tool_call_events(entries) do
+    entries
+    |> Enum.with_index()
+    |> Enum.reduce_while({:ok, []}, fn {{raw_call, raw_chunk}, idx}, {:ok, acc} ->
+      case LocalStream.validate_tool_call(raw_call, %{raw: raw_chunk, tool_index: idx}) do
+        {:ok, event} -> {:cont, {:ok, [event | acc]}}
+        {:error, reason} -> {:halt, {:error, reason}}
       end
     end)
+    |> case do
+      {:ok, events} -> {:ok, Enum.reverse(events)}
+      error -> error
+    end
   end
 
   defp extract_message_content(message, result) do

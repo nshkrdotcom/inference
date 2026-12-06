@@ -117,9 +117,10 @@ Requests can also be built explicitly:
   adapters require an explicit opt-in — `Inference.Client.agent_session!/1`, or
   `admitted_kinds: [:agent_session]` — so a generic inference caller cannot
   silently flatten a stateful coding-agent session.
-- Endpoint locality (`Inference.locality/1`, `Inference.local?/1`) is derived
-  from the resolved endpoint host (`127.0.0.0/8`, `localhost`, or `::1` for
-  `:local`; `:remote` otherwise), never from the adapter name. Passing
+- Endpoint locality (`Inference.locality/1`, `Inference.local?/1`) classifies
+  the configured HTTP destination (`127.0.0.0/8`, `localhost`, or `::1` for
+  `:local`; `:remote` otherwise), never the adapter name. It does not inspect
+  whether a local reverse proxy or tunnel forwards traffic remotely. Passing
   `require_local: true` fails closed with `:remote_endpoint_disallowed` before
   any non-loopback dispatch.
 - `Inference.Request.response_format` is a closed union: `nil`, `:text`,

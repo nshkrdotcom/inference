@@ -22,7 +22,7 @@ defmodule Inference.Adapters.LlamaCpp do
 
   @behaviour Inference.Adapter
 
-  alias Inference.Adapters.Shared
+  alias Inference.Adapters.{LocalStream, Shared}
   alias Inference.{Capability, Client, Error, Locality, Message, Request, StreamEvent}
 
   @default_base_url "http://127.0.0.1:8080"
@@ -42,7 +42,8 @@ defmodule Inference.Adapters.LlamaCpp do
     :reasoning_format,
     :reasoning_effort,
     :chat_template_kwargs,
-    :cache_prompt
+    :cache_prompt,
+    :stream_options
   ]
 
   @impl true
@@ -270,32 +271,254 @@ defmodule Inference.Adapters.LlamaCpp do
   end
 
   defp normalize_stream(raw_stream) do
-    Stream.flat_map(raw_stream, fn chunk ->
-      choice = first_choice(chunk)
-      delta = fetch(choice, :delta) || %{}
-      content = fetch(delta, :content)
-      finish_reason = fetch(choice, :finish_reason)
+    initial_acc = %{
+      tool_calls: %{},
+      malformed_tool_call?: false,
+      truncated_by_length?: false,
+      finish_reason: nil,
+      usage: nil,
+      last_raw: nil
+    }
 
-      events =
-        if is_binary(content) and content != "" do
-          [%StreamEvent{type: :delta, data: content, metadata: %{raw: chunk}}]
-        else
-          []
-        end
+    LocalStream.normalize(
+      raw_stream,
+      initial_acc,
+      __MODULE__,
+      &handle_stream_chunk/2,
+      &finalize_stream/1
+    )
+  end
 
-      if is_nil(finish_reason) do
-        events
-      else
-        done_event = %StreamEvent{
-          type: :done,
-          data: %{finish_reason: finish_reason, usage: extract_usage(chunk)},
-          metadata: %{raw: chunk}
+  defp handle_stream_chunk(chunk, acc) do
+    choices = extract_choices(chunk)
+    usage = extract_usage(chunk)
+
+    {events, next_acc} =
+      Enum.reduce(choices, {[], acc}, fn choice, {ev_acc, state_acc} ->
+        process_stream_choice(choice, chunk, ev_acc, state_acc)
+      end)
+
+    updated_acc = %{
+      next_acc
+      | usage: usage || next_acc.usage,
+        last_raw: chunk
+    }
+
+    {Enum.reverse(events), updated_acc}
+  end
+
+  defp process_stream_choice(choice, chunk, ev_acc, state_acc) do
+    choice_index = normalize_index(fetch(choice, :index))
+    delta = fetch(choice, :delta) || %{}
+    content = fetch(delta, :content)
+    delta_tool_calls = fetch(delta, :tool_calls)
+    finish_reason = fetch(choice, :finish_reason)
+
+    next_events =
+      if is_binary(content) and content != "" do
+        event = %StreamEvent{
+          type: :delta,
+          data: content,
+          metadata: %{raw: chunk, choice_index: choice_index}
         }
 
-        events ++ [done_event]
+        [event | ev_acc]
+      else
+        ev_acc
       end
+
+    next_state =
+      state_acc
+      |> merge_delta_tool_calls(choice_index, delta_tool_calls)
+      |> maybe_record_finish_reason(finish_reason)
+
+    {next_events, next_state}
+  end
+
+  defp merge_delta_tool_calls(state, _choice_index, nil), do: state
+  defp merge_delta_tool_calls(state, _choice_index, []), do: state
+
+  defp merge_delta_tool_calls(state, choice_index, calls) when is_list(calls) do
+    Enum.reduce(calls, state, fn delta_call, acc ->
+      merge_single_tool_call(acc, choice_index, delta_call)
     end)
   end
+
+  defp merge_delta_tool_calls(state, _choice_index, _invalid) do
+    %{state | malformed_tool_call?: true}
+  end
+
+  defp merge_single_tool_call(state, choice_index, delta_call) when is_map(delta_call) do
+    raw_tool_index = fetch(delta_call, :index)
+
+    if is_nil(raw_tool_index) or (is_integer(raw_tool_index) and raw_tool_index >= 0) do
+      tool_index = raw_tool_index || 0
+      key = {choice_index, tool_index}
+      existing = Map.get(state.tool_calls, key, new_tool_call_entry(tool_index))
+
+      case apply_tool_call_delta(existing, delta_call) do
+        {:ok, updated} ->
+          %{state | tool_calls: Map.put(state.tool_calls, key, updated)}
+
+        :error ->
+          %{state | malformed_tool_call?: true}
+      end
+    else
+      %{state | malformed_tool_call?: true}
+    end
+  end
+
+  defp merge_single_tool_call(state, _choice_index, _invalid) do
+    %{state | malformed_tool_call?: true}
+  end
+
+  defp new_tool_call_entry(tool_index) do
+    %{
+      "index" => tool_index,
+      "id" => nil,
+      "type" => "function",
+      "function" => %{"name" => "", "arguments" => ""}
+    }
+  end
+
+  defp apply_tool_call_delta(entry, delta_call) do
+    id = fetch(delta_call, :id)
+    type = fetch(delta_call, :type)
+    delta_fn = fetch(delta_call, :function)
+
+    updated =
+      entry
+      |> maybe_put_nonempty_string("id", id)
+      |> maybe_put_nonempty_string("type", type)
+
+    case delta_fn do
+      nil ->
+        {:ok, updated}
+
+      fn_map when is_map(fn_map) ->
+        merge_function_delta(updated, fn_map)
+
+      _invalid ->
+        :error
+    end
+  end
+
+  defp merge_function_delta(%{"function" => current_fn} = entry, fn_map) do
+    name_delta = fetch(fn_map, :name)
+    args_delta = fetch(fn_map, :arguments)
+
+    with {:ok, next_name} <- merge_name(current_fn["name"], name_delta),
+         {:ok, next_args} <- merge_arguments(current_fn["arguments"], args_delta) do
+      {:ok, Map.put(entry, "function", %{"name" => next_name, "arguments" => next_args})}
+    end
+  end
+
+  defp merge_name(current, nil), do: {:ok, current}
+  defp merge_name(current, delta) when is_binary(delta), do: {:ok, current <> delta}
+  defp merge_name(_current, _invalid), do: :error
+
+  defp merge_arguments(current, nil), do: {:ok, current}
+
+  defp merge_arguments(current, delta) when is_binary(current) and is_binary(delta),
+    do: {:ok, current <> delta}
+
+  defp merge_arguments("", delta) when is_map(delta), do: {:ok, delta}
+  defp merge_arguments(_current, _invalid), do: :error
+
+  defp finalize_stream(%{finish_reason: nil}) do
+    {:error,
+     LocalStream.incomplete_stream_error(
+       __MODULE__,
+       "llama.cpp stream ended without a finish_reason"
+     )}
+  end
+
+  defp finalize_stream(%{malformed_tool_call?: true}) do
+    {:error,
+     LocalStream.invalid_tool_call_error(
+       __MODULE__,
+       "llama.cpp stream emitted a malformed tool call delta"
+     )}
+  end
+
+  defp finalize_stream(%{truncated_by_length?: true, tool_calls: calls})
+       when map_size(calls) > 0 do
+    {:error,
+     LocalStream.invalid_tool_call_error(
+       __MODULE__,
+       "llama.cpp stream reached token length limit before completing tool calls",
+       finish_reason: "length"
+     )}
+  end
+
+  defp finalize_stream(acc) do
+    case build_assembled_tool_calls(acc.tool_calls) do
+      {:ok, tool_events} ->
+        done_event = %StreamEvent{
+          type: :done,
+          data: %{finish_reason: acc.finish_reason, usage: acc.usage},
+          metadata: %{raw: acc.last_raw}
+        }
+
+        {:ok, tool_events ++ [done_event]}
+
+      {:error, reason} ->
+        {:error,
+         LocalStream.invalid_tool_call_error(
+           __MODULE__,
+           "llama.cpp stream assembled an invalid or incomplete tool call (#{inspect(reason)})",
+           reason: reason
+         )}
+    end
+  end
+
+  defp build_assembled_tool_calls(tool_calls) do
+    tool_calls
+    |> Enum.sort_by(fn {key, _entry} -> key end)
+    |> Enum.reduce_while({:ok, []}, fn {{choice_index, tool_index}, entry}, {:ok, acc} ->
+      meta = %{choice_index: choice_index, tool_index: tool_index}
+
+      case LocalStream.validate_tool_call(entry, meta) do
+        {:ok, event} -> {:cont, {:ok, [event | acc]}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+    |> case do
+      {:ok, events} -> {:ok, Enum.reverse(events)}
+      error -> error
+    end
+  end
+
+  defp extract_choices(chunk) when is_map(chunk) do
+    case fetch(chunk, :choices) do
+      choices when is_list(choices) -> Enum.filter(choices, &is_map/1)
+      _other -> []
+    end
+  end
+
+  defp extract_choices(_other), do: []
+
+  defp normalize_index(idx) when is_integer(idx) and idx >= 0, do: idx
+  defp normalize_index(_other), do: 0
+
+  defp maybe_record_finish_reason(state, nil), do: state
+
+  defp maybe_record_finish_reason(%{finish_reason: nil} = state, finish_reason) do
+    %{
+      state
+      | finish_reason: finish_reason,
+        truncated_by_length?: state.truncated_by_length? or finish_reason == "length"
+    }
+  end
+
+  defp maybe_record_finish_reason(state, finish_reason) do
+    %{state | truncated_by_length?: state.truncated_by_length? or finish_reason == "length"}
+  end
+
+  defp maybe_put_nonempty_string(map, key, value) when is_binary(value) and value != "",
+    do: Map.put(map, key, value)
+
+  defp maybe_put_nonempty_string(map, _key, _value), do: map
 
   defp first_choice(result) when is_map(result) do
     case fetch(result, :choices) do

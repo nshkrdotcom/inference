@@ -20,29 +20,227 @@ defmodule Inference.Adapters.LlamaCppTest do
         send(test_pid, {:llama_cpp_chat, client, payload})
       end
 
-      case Map.get(payload, "model") do
-        "error-503" ->
-          {:error,
-           %{
-             __struct__: LlamaCppSdk.Error,
-             type: :http,
-             status: 503,
-             message: "llama-server HTTP 503: Loading model"
-           }}
-
-        "error-decode" ->
-          {:error,
-           %{
-             __struct__: LlamaCppSdk.Error,
-             type: :decode,
-             status: nil,
-             message: "decode failed"
-           }}
-
-        model ->
-          chat_reply(model, payload)
-      end
+      dispatch_chat(Map.get(payload, "model"), payload)
     end
+
+    defp dispatch_chat("error-503", _payload) do
+      {:error,
+       %{
+         __struct__: LlamaCppSdk.Error,
+         type: :http,
+         status: 503,
+         message: "llama-server HTTP 503: Loading model"
+       }}
+    end
+
+    defp dispatch_chat("error-decode", _payload) do
+      {:error,
+       %{
+         __struct__: LlamaCppSdk.Error,
+         type: :decode,
+         status: nil,
+         message: "decode failed"
+       }}
+    end
+
+    defp dispatch_chat("stream-trailing-usage", _payload) do
+      {:ok,
+       [
+         %{
+           "id" => "chatcmpl-usage",
+           "choices" => [
+             %{"index" => 0, "delta" => %{"content" => "Hi"}, "finish_reason" => nil}
+           ]
+         },
+         %{
+           "id" => "chatcmpl-usage",
+           "choices" => [%{"index" => 0, "delta" => %{}, "finish_reason" => "stop"}]
+         },
+         %{
+           "id" => "chatcmpl-usage",
+           "choices" => [],
+           "usage" => %{"prompt_tokens" => 11, "completion_tokens" => 3, "total_tokens" => 14}
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-tools-assembled", _payload) do
+      {:ok,
+       [
+         %{
+           "id" => "chatcmpl-tools",
+           "choices" => [
+             %{
+               "index" => 0,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 0,
+                     "id" => "call_a",
+                     "type" => "function",
+                     "function" => %{"name" => "get_weather", "arguments" => "{\"city\":"}
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             }
+           ]
+         },
+         %{
+           "id" => "chatcmpl-tools",
+           "choices" => [
+             %{
+               "index" => 0,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 1,
+                     "id" => "call_b",
+                     "type" => "function",
+                     "function" => %{"name" => "get_time", "arguments" => "{\"tz\":\"HST\"}"}
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             },
+             %{
+               "index" => 1,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 0,
+                     "id" => "call_c",
+                     "type" => "function",
+                     "function" => %{"name" => "ping", "arguments" => "{}"}
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             }
+           ]
+         },
+         %{
+           "id" => "chatcmpl-tools",
+           "choices" => [
+             %{
+               "index" => 0,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 0,
+                     "function" => %{"arguments" => "\"Honolulu\"}"}
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             }
+           ]
+         },
+         %{
+           "id" => "chatcmpl-tools",
+           "choices" => [%{"index" => 0, "delta" => %{}, "finish_reason" => "tool_calls"}]
+         },
+         %{
+           "id" => "chatcmpl-tools",
+           "choices" => [],
+           "usage" => %{
+             "prompt_tokens" => 20,
+             "completion_tokens" => 15,
+             "total_tokens" => 35
+           }
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-bad-tool-args", _payload) do
+      {:ok,
+       [
+         %{
+           "choices" => [
+             %{
+               "index" => 0,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 0,
+                     "id" => "call_bad",
+                     "type" => "function",
+                     "function" => %{
+                       "name" => "get_weather",
+                       "arguments" => "{\"city\":\"Hon"
+                     }
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             }
+           ]
+         },
+         %{
+           "choices" => [%{"index" => 0, "delta" => %{}, "finish_reason" => "tool_calls"}]
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-length-tool", _payload) do
+      {:ok,
+       [
+         %{
+           "choices" => [
+             %{
+               "index" => 0,
+               "delta" => %{
+                 "tool_calls" => [
+                   %{
+                     "index" => 0,
+                     "id" => "call_len",
+                     "type" => "function",
+                     "function" => %{"name" => "get_weather", "arguments" => "{}"}
+                   }
+                 ]
+               },
+               "finish_reason" => nil
+             }
+           ]
+         },
+         %{
+           "choices" => [%{"index" => 0, "delta" => %{}, "finish_reason" => "length"}]
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-truncated", _payload) do
+      {:ok,
+       [
+         %{
+           "choices" => [
+             %{"index" => 0, "delta" => %{"content" => "partial"}, "finish_reason" => nil}
+           ]
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-sdk-incomplete", _payload) do
+      raising_stream =
+        Stream.resource(
+          fn -> :open end,
+          fn :open ->
+            raise %{
+              __struct__: LlamaCppSdk.Error,
+              __exception__: true,
+              type: :stream,
+              reason: :incomplete_stream,
+              status: nil,
+              message: "llama-server stream ended before terminal marker (data: [DONE])"
+            }
+          end,
+          fn _ -> :ok end
+        )
+
+      {:ok, raising_stream}
+    end
+
+    defp dispatch_chat(model, payload), do: chat_reply(model, payload)
 
     defp chat_reply(model, %{"stream" => true}) do
       _ = model
@@ -201,6 +399,142 @@ defmodule Inference.Adapters.LlamaCppTest do
                }
              }
            ] = events
+  end
+
+  test "forwards stream_options and merges trailing usage-only chunk into a single :done" do
+    client =
+      Inference.client!(
+        adapter: LlamaCpp,
+        model: "stream-trailing-usage",
+        adapter_opts: [llama_cpp_module: FakeLlamaCppClient]
+      )
+
+    assert {:ok, stream} =
+             Inference.stream(client, "hi", options: [stream_options: %{include_usage: true}])
+
+    assert_receive {:llama_cpp_chat, _llama_client, payload}
+    assert payload["stream_options"] == %{include_usage: true}
+
+    events = Enum.to_list(stream)
+
+    assert [
+             %StreamEvent{type: :delta, data: "Hi"},
+             %StreamEvent{
+               type: :done,
+               data: %{
+                 finish_reason: "stop",
+                 usage: %{prompt_tokens: 11, completion_tokens: 3, total_tokens: 14}
+               }
+             }
+           ] = events
+  end
+
+  test "assembles multi-chunk tool calls by choice and tool index before a single :done" do
+    client =
+      Inference.client!(
+        adapter: LlamaCpp,
+        model: "stream-tools-assembled",
+        adapter_opts: [llama_cpp_module: FakeLlamaCppClient]
+      )
+
+    assert {:ok, stream} = Inference.stream(client, "Check tools")
+    events = Enum.to_list(stream)
+
+    assert [
+             %StreamEvent{
+               type: :tool_call,
+               data: %{
+                 "id" => "call_a",
+                 "index" => 0,
+                 "type" => "function",
+                 "function" => %{"name" => "get_weather", "arguments" => %{"city" => "Honolulu"}}
+               },
+               metadata: %{choice_index: 0, tool_index: 0}
+             },
+             %StreamEvent{
+               type: :tool_call,
+               data: %{
+                 "id" => "call_b",
+                 "index" => 1,
+                 "type" => "function",
+                 "function" => %{"name" => "get_time", "arguments" => %{"tz" => "HST"}}
+               },
+               metadata: %{choice_index: 0, tool_index: 1}
+             },
+             %StreamEvent{
+               type: :tool_call,
+               data: %{
+                 "id" => "call_c",
+                 "index" => 0,
+                 "type" => "function",
+                 "function" => %{"name" => "ping", "arguments" => %{}}
+               },
+               metadata: %{choice_index: 1, tool_index: 0}
+             },
+             %StreamEvent{
+               type: :done,
+               data: %{
+                 finish_reason: "tool_calls",
+                 usage: %{prompt_tokens: 20, completion_tokens: 15, total_tokens: 35}
+               }
+             }
+           ] = events
+  end
+
+  test "keeps malformed, length-truncated, and incomplete streams from emitting :tool_call or :done" do
+    for model <- ["stream-bad-tool-args", "stream-length-tool"] do
+      client =
+        Inference.client!(
+          adapter: LlamaCpp,
+          model: model,
+          adapter_opts: [llama_cpp_module: FakeLlamaCppClient]
+        )
+
+      assert {:ok, stream} = Inference.stream(client, "tools")
+      events = Enum.to_list(stream)
+
+      assert [
+               %StreamEvent{
+                 type: :error,
+                 data: %Error{category: :invalid_response, reason: :invalid_tool_call}
+               }
+             ] = events
+    end
+
+    truncated_client =
+      Inference.client!(
+        adapter: LlamaCpp,
+        model: "stream-truncated",
+        adapter_opts: [llama_cpp_module: FakeLlamaCppClient]
+      )
+
+    assert {:ok, truncated_stream} = Inference.stream(truncated_client, "hi")
+    truncated_events = Enum.to_list(truncated_stream)
+
+    assert [
+             %StreamEvent{type: :delta, data: "partial"},
+             %StreamEvent{
+               type: :error,
+               data: %Error{category: :invalid_response, reason: :incomplete_stream}
+             }
+           ] = truncated_events
+
+    sdk_err_client =
+      Inference.client!(
+        adapter: LlamaCpp,
+        model: "stream-sdk-incomplete",
+        adapter_opts: [llama_cpp_module: FakeLlamaCppClient]
+      )
+
+    assert {:ok, sdk_stream} = Inference.stream(sdk_err_client, "hi")
+    sdk_events = Enum.to_list(sdk_stream)
+
+    assert [
+             %StreamEvent{
+               type: :error,
+               data: %Error{category: :invalid_response, reason: :incomplete_stream}
+             }
+           ] = sdk_events
   end
 
   test "normalizes LlamaCppSdk errors and reports missing dependency" do
