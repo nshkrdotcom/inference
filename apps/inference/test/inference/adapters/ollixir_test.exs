@@ -20,124 +20,149 @@ defmodule Inference.Adapters.OllixirTest do
         send(test_pid, {:ollixir_chat, client, params})
       end
 
-      case Keyword.get(params, :model) do
-        "error-401" ->
-          {:error,
-           %{
-             __struct__: Ollixir.ResponseError,
-             status: 401,
-             message: "unauthorized"
-           }}
-
-        "error-conn" ->
-          {:error,
-           %{
-             __struct__: Ollixir.ConnectionError,
-             message: "connection refused"
-           }}
-
-        "stream-tools" ->
-          {:ok,
-           [
-             %{
-               "model" => "stream-tools",
-               "message" => %{
-                 "content" => "",
-                 "tool_calls" => [
-                   %{
-                     "id" => "call_1",
-                     "type" => "function",
-                     "function" => %{
-                       "name" => "get_weather",
-                       "arguments" => %{"city" => "Honolulu"}
-                     }
-                   },
-                   %{
-                     "id" => "call_2",
-                     "function" => %{
-                       "name" => "get_time",
-                       "arguments" => ~s({"tz":"HST"})
-                     }
-                   }
-                 ]
-               },
-               "done" => false
-             },
-             %{
-               "model" => "stream-tools",
-               "message" => %{"content" => ""},
-               "done" => true,
-               "done_reason" => "stop",
-               "prompt_eval_count" => 12,
-               "eval_count" => 6
-             }
-           ]}
-
-        "stream-bad-tool" ->
-          {:ok,
-           [
-             %{
-               "model" => "stream-bad-tool",
-               "message" => %{
-                 "content" => "",
-                 "tool_calls" => [
-                   %{
-                     "id" => "call_bad",
-                     "function" => %{"name" => "get_weather", "arguments" => "{\"city\":"}
-                   }
-                 ]
-               },
-               "done" => false
-             },
-             %{
-               "model" => "stream-bad-tool",
-               "message" => %{"content" => ""},
-               "done" => true,
-               "done_reason" => "stop"
-             }
-           ]}
-
-        "stream-truncated" ->
-          {:ok,
-           [
-             %{
-               "model" => "stream-truncated",
-               "message" => %{
-                 "content" => "partial",
-                 "tool_calls" => [
-                   %{
-                     "id" => "call_1",
-                     "function" => %{
-                       "name" => "get_weather",
-                       "arguments" => %{"city" => "Honolulu"}
-                     }
-                   }
-                 ]
-               },
-               "done" => false
-             }
-           ]}
-
-        "stream-raises" ->
-          raising_stream =
-            Stream.resource(
-              fn -> :open end,
-              fn :open ->
-                raise %{
-                  __struct__: Ollixir.ConnectionError,
-                  __exception__: true,
-                  message: "socket closed mid-stream"
-                }
-              end,
-              fn _ -> :ok end
-            )
-
-          {:ok, raising_stream}
-
-        model ->
-          chat_reply(model, params)
-      end
+      dispatch_chat(Keyword.get(params, :model), params)
     end
+
+    defp dispatch_chat("error-401", _params) do
+      {:error,
+       %{
+         __struct__: Ollixir.ResponseError,
+         status: 401,
+         message: "unauthorized"
+       }}
+    end
+
+    defp dispatch_chat("error-conn", _params) do
+      {:error,
+       %{
+         __struct__: Ollixir.ConnectionError,
+         message: "connection refused"
+       }}
+    end
+
+    defp dispatch_chat("stream-tools", _params) do
+      {:ok,
+       [
+         %{
+           "model" => "stream-tools",
+           "message" => %{
+             "content" => "",
+             "tool_calls" => [
+               %{
+                 "id" => "call_1",
+                 "type" => "function",
+                 "function" => %{
+                   "name" => "get_weather",
+                   "arguments" => %{"city" => "Honolulu"}
+                 }
+               },
+               %{
+                 "id" => "call_2",
+                 "function" => %{
+                   "name" => "get_time",
+                   "arguments" => ~s({"tz":"HST"})
+                 }
+               }
+             ]
+           },
+           "done" => false
+         },
+         %{
+           "model" => "stream-tools",
+           "message" => %{"content" => ""},
+           "done" => true,
+           "done_reason" => "stop",
+           "prompt_eval_count" => 12,
+           "eval_count" => 6
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-bad-tool", _params) do
+      {:ok,
+       [
+         %{
+           "model" => "stream-bad-tool",
+           "message" => %{
+             "content" => "",
+             "tool_calls" => [
+               %{
+                 "id" => "call_bad",
+                 "function" => %{"name" => "get_weather", "arguments" => "{\"city\":"}
+               }
+             ]
+           },
+           "done" => false
+         },
+         %{
+           "model" => "stream-bad-tool",
+           "message" => %{"content" => ""},
+           "done" => true,
+           "done_reason" => "stop"
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-non-list-tools", _params) do
+      {:ok,
+       [
+         %{
+           "model" => "stream-non-list-tools",
+           "message" => %{
+             "content" => "",
+             "tool_calls" => %{"function" => %{"name" => "get_weather", "arguments" => %{}}}
+           },
+           "done" => false
+         },
+         %{
+           "model" => "stream-non-list-tools",
+           "message" => %{"content" => ""},
+           "done" => true,
+           "done_reason" => "stop"
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-truncated", _params) do
+      {:ok,
+       [
+         %{
+           "model" => "stream-truncated",
+           "message" => %{
+             "content" => "partial",
+             "tool_calls" => [
+               %{
+                 "id" => "call_1",
+                 "function" => %{
+                   "name" => "get_weather",
+                   "arguments" => %{"city" => "Honolulu"}
+                 }
+               }
+             ]
+           },
+           "done" => false
+         }
+       ]}
+    end
+
+    defp dispatch_chat("stream-raises", _params) do
+      raising_stream =
+        Stream.resource(
+          fn -> :open end,
+          fn :open ->
+            raise %{
+              __struct__: Ollixir.ConnectionError,
+              __exception__: true,
+              message: "socket closed mid-stream"
+            }
+          end,
+          fn _ -> :ok end
+        )
+
+      {:ok, raising_stream}
+    end
+
+    defp dispatch_chat(model, params), do: chat_reply(model, params)
 
     defp chat_reply(model, params) do
       if Keyword.get(params, :stream) do
@@ -313,23 +338,24 @@ defmodule Inference.Adapters.OllixirTest do
   end
 
   test "rejects malformed tool calls and truncated or failing streams without emitting :done" do
-    bad_tool_client =
-      Inference.client!(
-        adapter: OllixirAdapter,
-        model: "stream-bad-tool",
-        adapter_opts: [ollixir_module: FakeOllixir]
-      )
+    for model <- ["stream-bad-tool", "stream-non-list-tools"] do
+      bad_tool_client =
+        Inference.client!(
+          adapter: OllixirAdapter,
+          model: model,
+          adapter_opts: [ollixir_module: FakeOllixir]
+        )
 
-    assert {:ok, bad_stream} = Inference.stream(bad_tool_client, "hi")
-    bad_events = Enum.to_list(bad_stream)
+      assert {:ok, bad_stream} = Inference.stream(bad_tool_client, "hi")
+      bad_events = Enum.to_list(bad_stream)
 
-    assert [
-             %StreamEvent{
-               type: :error,
-               data: %Error{category: :invalid_response, reason: :invalid_tool_call}
-             }
-           ] =
-             bad_events
+      assert [
+               %StreamEvent{
+                 type: :error,
+                 data: %Error{category: :invalid_response, reason: :invalid_tool_call}
+               }
+             ] = bad_events
+    end
 
     truncated_client =
       Inference.client!(

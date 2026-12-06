@@ -286,6 +286,7 @@ defmodule Inference.Adapters.Ollixir do
   defp normalize_stream(raw_stream) do
     initial_acc = %{
       tool_calls: [],
+      malformed_tool_call?: false,
       done?: false,
       finish_reason: nil,
       usage: nil,
@@ -304,18 +305,18 @@ defmodule Inference.Adapters.Ollixir do
   defp handle_stream_chunk(chunk, acc) do
     message = fetch(chunk, :message) || %{}
     events = delta_events(fetch(message, :content), chunk)
-    next_tool_calls = append_tool_calls(acc.tool_calls, fetch(message, :tool_calls), chunk)
     done? = fetch(chunk, :done) == true
     usage = extract_usage(chunk)
 
-    next_acc = %{
+    next_acc =
       acc
-      | tool_calls: next_tool_calls,
+      |> merge_tool_calls(fetch(message, :tool_calls), chunk)
+      |> Map.merge(%{
         done?: acc.done? or done?,
         finish_reason: fetch(chunk, :done_reason) || acc.finish_reason,
         usage: usage || acc.usage,
         last_raw: chunk
-    }
+      })
 
     {events, next_acc}
   end
@@ -326,17 +327,31 @@ defmodule Inference.Adapters.Ollixir do
 
   defp delta_events(_content, _chunk), do: []
 
-  defp append_tool_calls(existing, calls, chunk) when is_list(calls) and calls != [] do
-    existing ++ Enum.map(calls, &{&1, chunk})
+  defp merge_tool_calls(acc, nil, _chunk), do: acc
+  defp merge_tool_calls(acc, [], _chunk), do: acc
+
+  defp merge_tool_calls(acc, calls, chunk) when is_list(calls) do
+    %{acc | tool_calls: acc.tool_calls ++ Enum.map(calls, &{&1, chunk})}
   end
 
-  defp append_tool_calls(existing, _calls, _chunk), do: existing
+  defp merge_tool_calls(acc, _invalid, _chunk) do
+    %{acc | malformed_tool_call?: true}
+  end
 
   defp finalize_stream(%{done?: false}) do
     {:error,
      LocalStream.incomplete_stream_error(
        __MODULE__,
        "Ollama stream ended before terminal done marker"
+     )}
+  end
+
+  defp finalize_stream(%{malformed_tool_call?: true}) do
+    {:error,
+     LocalStream.invalid_tool_call_error(
+       __MODULE__,
+       "Ollama stream emitted a non-list message.tool_calls payload",
+       reason: :malformed_tool_calls
      )}
   end
 
