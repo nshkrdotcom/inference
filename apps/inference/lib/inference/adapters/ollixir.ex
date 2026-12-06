@@ -95,7 +95,7 @@ defmodule Inference.Adapters.Ollixir do
     with :ok <- Shared.ensure_dependency(module),
          {:ok, model} <- resolve_model(client, request),
          {:ok, ollixir_client} <- build_client(module, client),
-         {:ok, params} <- build_chat_params(client, request, model, false),
+         params <- build_chat_params(client, request, model, false),
          {:ok, result} <- call_chat(module, ollixir_client, params) do
       {:ok, build_response(result, client, request, model, module, ollixir_client)}
     else
@@ -110,7 +110,7 @@ defmodule Inference.Adapters.Ollixir do
     with :ok <- Shared.ensure_dependency(module),
          {:ok, model} <- resolve_model(client, request),
          {:ok, ollixir_client} <- build_client(module, client),
-         {:ok, params} <- build_chat_params(client, request, model, true),
+         params <- build_chat_params(client, request, model, true),
          {:ok, raw_stream} <- call_chat(module, ollixir_client, params) do
       {:ok, normalize_stream(raw_stream)}
     else
@@ -212,23 +212,18 @@ defmodule Inference.Adapters.Ollixir do
   defp build_chat_params(%Client{} = client, %Request{} = request, model, stream?) do
     merged = Shared.request_opts(client, request)
     messages = Enum.map(request.messages, &encode_message/1)
+    format = map_response_format(request.response_format)
+    options = build_ollama_options(merged)
 
-    with {:ok, format} <- map_response_format(request.response_format) do
-      options = build_ollama_options(merged)
-
-      params =
-        [model: model, messages: messages, stream: stream?]
-        |> maybe_put_kw(:format, format)
-        |> maybe_put_nonempty_map(:options, options)
-        |> maybe_put_kw(:think, Keyword.get(merged, :think))
-        |> maybe_put_kw(:keep_alive, Keyword.get(merged, :keep_alive))
-        |> maybe_put_kw(:tools, Keyword.get(merged, :tools))
-        |> maybe_put_kw(:truncate, Keyword.get(merged, :truncate))
-        |> maybe_put_kw(:shift, Keyword.get(merged, :shift))
-        |> maybe_put_kw(:runner, Keyword.get(merged, :runner))
-
-      {:ok, params}
-    end
+    [model: model, messages: messages, stream: stream?]
+    |> maybe_put_kw(:format, format)
+    |> maybe_put_nonempty_map(:options, options)
+    |> maybe_put_kw(:think, Keyword.get(merged, :think))
+    |> maybe_put_kw(:keep_alive, Keyword.get(merged, :keep_alive))
+    |> maybe_put_kw(:tools, Keyword.get(merged, :tools))
+    |> maybe_put_kw(:truncate, Keyword.get(merged, :truncate))
+    |> maybe_put_kw(:shift, Keyword.get(merged, :shift))
+    |> maybe_put_kw(:runner, Keyword.get(merged, :runner))
   end
 
   defp build_ollama_options(merged) do
@@ -253,17 +248,13 @@ defmodule Inference.Adapters.Ollixir do
     end)
   end
 
-  defp map_response_format(nil), do: {:ok, nil}
-  defp map_response_format(:text), do: {:ok, nil}
-  defp map_response_format({:json, :object}), do: {:ok, "json"}
+  defp map_response_format(nil), do: nil
+  defp map_response_format(:text), do: nil
+  defp map_response_format({:json, :object}), do: "json"
+  defp map_response_format({:json_schema, %{schema: schema}}) when is_map(schema), do: schema
 
-  defp map_response_format({:json_schema, %{schema: schema}}) when is_map(schema) do
-    {:ok, schema}
-  end
-
-  defp map_response_format({:json_schema, %{schema: schema}}) when is_list(schema) do
-    {:ok, Map.new(schema)}
-  end
+  defp map_response_format({:json_schema, %{schema: schema}}) when is_list(schema),
+    do: Map.new(schema)
 
   defp encode_message(%Message{role: role, content: content}) do
     %{role: Atom.to_string(role), content: content}

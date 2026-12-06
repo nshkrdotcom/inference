@@ -105,7 +105,7 @@ defmodule Inference.Adapters.LlamaCpp do
 
     with :ok <- Shared.ensure_dependency(module),
          {:ok, llama_client} <- build_client(module, client),
-         {:ok, payload} <- build_chat_payload(client, request, false),
+         payload <- build_chat_payload(client, request, false),
          {:ok, result} <- call_chat(module, llama_client, payload) do
       {:ok, build_response(result, client, request, module, llama_client)}
     else
@@ -119,7 +119,7 @@ defmodule Inference.Adapters.LlamaCpp do
 
     with :ok <- Shared.ensure_dependency(module),
          {:ok, llama_client} <- build_client(module, client),
-         {:ok, payload} <- build_chat_payload(client, request, true),
+         payload <- build_chat_payload(client, request, true),
          {:ok, raw_stream} <- call_chat(module, llama_client, payload) do
       {:ok, normalize_stream(raw_stream)}
     else
@@ -207,16 +207,12 @@ defmodule Inference.Adapters.LlamaCpp do
     merged = Shared.request_opts(client, request)
     messages = Enum.map(request.messages, &encode_message/1)
     model = request.model || client.model
+    response_format = map_response_format(request.response_format)
 
-    with {:ok, response_format} <- map_response_format(request.response_format) do
-      payload =
-        %{"messages" => messages, "stream" => stream?}
-        |> maybe_put_map("model", model)
-        |> maybe_put_map("response_format", response_format)
-        |> put_passthrough_options(merged)
-
-      {:ok, payload}
-    end
+    %{"messages" => messages, "stream" => stream?}
+    |> maybe_put_map("model", model)
+    |> maybe_put_map("response_format", response_format)
+    |> put_passthrough_options(merged)
   end
 
   defp put_passthrough_options(payload, merged) do
@@ -225,22 +221,21 @@ defmodule Inference.Adapters.LlamaCpp do
     end)
   end
 
-  defp map_response_format(nil), do: {:ok, nil}
-  defp map_response_format(:text), do: {:ok, nil}
-  defp map_response_format({:json, :object}), do: {:ok, %{"type" => "json_object"}}
+  defp map_response_format(nil), do: nil
+  defp map_response_format(:text), do: nil
+  defp map_response_format({:json, :object}), do: %{"type" => "json_object"}
 
   defp map_response_format({:json_schema, %{name: name, schema: schema, strict: strict}}) do
     normalized_schema = if is_list(schema), do: Map.new(schema), else: schema
 
-    {:ok,
-     %{
-       "type" => "json_schema",
-       "json_schema" => %{
-         "name" => name,
-         "strict" => strict,
-         "schema" => normalized_schema
-       }
-     }}
+    %{
+      "type" => "json_schema",
+      "json_schema" => %{
+        "name" => name,
+        "strict" => strict,
+        "schema" => normalized_schema
+      }
+    }
   end
 
   defp encode_message(%Message{role: role, content: content}) do
