@@ -3,7 +3,8 @@
 ## [0.6.0] - 2026-12-05
 
 - Add optional `Inference.Adapters.Ollixir` and `Inference.Adapters.LlamaCpp` adapters supporting chat completions, streaming, structured JSON output, GBNF grammar (llama.cpp), health probes, and normalized provider errors without adding runtime dependencies to `:inference`.
-- Add first-class endpoint locality inspection (`Inference.Locality`, `Inference.locality/1`, `Inference.local?/1`) derived from the resolved host (`localhost`, `127.0.0.0/8`, `::1` for `:local`; `:remote` otherwise) and fail-closed `require_local: true` enforcement (`:remote_endpoint_disallowed`).
+- Emit complete tool calls before the terminal event in both local adapters. Reject malformed or truncated tool calls, and report incomplete streams as errors. The LlamaCpp adapter accepts `:stream_options` and includes trailing usage in the terminal event.
+- Add first-class endpoint locality inspection (`Inference.Locality`, `Inference.locality/1`, `Inference.local?/1`) based on the configured HTTP endpoint host (`localhost`, `127.0.0.0/8`, `::1` for `:local`; `:remote` otherwise) and fail-closed `require_local: true` enforcement (`:remote_endpoint_disallowed`). The classification describes the endpoint even when a loopback proxy forwards requests.
 - Add optional `Inference.health/1` facade and `locality/1` / `health/1` adapter callbacks.
 - Add optional adapter lifecycle handling through execution handles and demand-driven streams. Existing complete and stream calls keep their behavior.
 - Accept managed cancellation error categories and retain a redacted settlement projection.
