@@ -8,7 +8,7 @@ dependencies. It does not mean this repository publishes a package per adapter.
 No extra dependency is required:
 
 ```elixir
-{:inference, "~> 0.6.1"}
+{:inference, "~> 0.6.2"}
 ```
 
 ## Ollixir (Local or Remote Ollama)
@@ -16,7 +16,7 @@ No extra dependency is required:
 Install `ollixir` in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.1"},
+{:inference, "~> 0.6.2"},
 {:ollixir, "~> 0.2.1"}
 ```
 
@@ -31,7 +31,7 @@ enforcement (`require_local: true`).
 Install `llama_cpp_sdk` in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.1"},
+{:inference, "~> 0.6.2"},
 {:llama_cpp_sdk, "~> 0.2.0"}
 ```
 
@@ -46,7 +46,7 @@ and endpoint-based locality enforcement (`require_local: true`).
 Install the direct Gemini API SDK in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.1"},
+{:inference, "~> 0.6.2"},
 {:gemini_ex, "~> 0.19.1"}
 ```
 
@@ -59,16 +59,15 @@ route for this adapter.
 Install Agent Session Manager in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.1"},
-{:agent_session_manager, "~> 0.17.9"},
+{:inference, "~> 0.6.2"},
+{:agent_session_manager, "~> 0.17.10"},
+{:codex_sdk, "~> 0.22.3"}, # for the Codex SDK lane
 {:claude_agent_sdk, "~> 0.21.2"} # for the Claude SDK lane
 ```
 
 Use `Inference.Adapters.ASM` with a provider atom or session reference.
-For Codex, set `defaults: [lane: :core]`. ASM 0.17.9 uses CLI Subprocess
-Core 0.10.5 without a separate Codex SDK dependency. With Codex SDK 0.22.2,
-the ASM completion-only SDK lane sends a `features.skills` override that
-Codex CLI 0.177.1 rejects.
+For Codex, set `defaults: [lane: :sdk]` with Codex SDK 0.22.3 and ASM 0.17.10.
+Both use CLI Subprocess Core 0.10.5. The `:core` lane is also available without the SDK.
 
 ASM reports `:agent_session`, so clients must set
 `admitted_kinds: [:agent_session]`. Antigravity is the current Google
@@ -93,7 +92,7 @@ whose SDK feature manifest proves `completion_only: true`:
 | ASM provider | Backend | Completion-only inference | JSON Schema |
 |---|---|---:|---:|
 | Claude | `claude_agent_sdk` | supported | supported |
-| Codex | ASM Core lane | supported | supported |
+| Codex | `codex_sdk` | supported | supported |
 | Amp | `amp_sdk` | unsupported | unsupported |
 | Antigravity | `antigravity_cli_sdk` | unsupported | unsupported |
 | Cursor | `cursor_cli_sdk` | unsupported | unsupported |
@@ -121,7 +120,7 @@ overrides the runtime module.
 Install ReqLlmNext where broad hosted-provider coverage is needed:
 
 ```elixir
-{:inference, "~> 0.6.1"},
+{:inference, "~> 0.6.2"},
 {:req_llm_next, "..."}
 ```
 
@@ -133,7 +132,7 @@ Use `Inference.Adapters.ReqLlmNext`.
 ReqLlmNext for new broad hosted-provider work.
 
 ```elixir
-{:inference, "~> 0.6.1"},
+{:inference, "~> 0.6.2"},
 {:req_llm, "~> 1.32.0"}
 ```
 

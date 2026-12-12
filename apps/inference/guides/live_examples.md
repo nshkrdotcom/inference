@@ -52,7 +52,7 @@ completion-only execution.
 ```bash
 elixir examples/asm_adapter/text_only.exs \
   --provider codex \
-  --lane core \
+  --lane sdk \
   --model gpt-6.3-astra \
   --prompt "Reply with exactly: INFERENCE_ASM_OK"
 
@@ -61,7 +61,7 @@ elixir examples/asm_adapter/tools_unsupported.exs \
   --model gpt-6.2-sol
 ```
 
-The text example installs ASM 0.17.9 from Hex.
+The text example installs ASM 0.17.10 and Codex SDK 0.22.3 from Hex.
 ASM requires CLI Subprocess Core 0.10.5. Install Make and a C++17 compiler
 for the native process helper. The Codex examples default to GPT-6.2 Sol
 in `live_asm.exs` and the provider races. The Astra command above returned

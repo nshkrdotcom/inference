@@ -73,7 +73,7 @@ defmodule InferenceExamples.LiveProviderRace do
             adapter: Inference.Adapters.ASM,
             provider: :codex,
             model: System.get_env("INFERENCE_RACE_CODEX_MODEL", "gpt-6.2-sol"),
-            defaults: [lane: :core, run_deadline_ms: timeout_ms()]
+            defaults: [lane: :sdk, run_deadline_ms: timeout_ms()]
           )
       }
     ]

@@ -19,7 +19,7 @@ them until their SDK feature manifests prove the completion-only contract.
 ```bash
 elixir examples/asm_adapter/text_only.exs \
   --provider codex \
-  --lane core \
+  --lane sdk \
   --model gpt-6.3-astra \
   --prompt "Reply with exactly: INFERENCE_ASM_OK"
 

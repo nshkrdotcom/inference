@@ -47,7 +47,7 @@ Inference.Client.new!(
   admitted_kinds: [:agent_session],
   provider: :codex,
   model: "gpt-6.2-sol",
-  defaults: [lane: :core]
+  defaults: [lane: :sdk]
 )
 ```
 

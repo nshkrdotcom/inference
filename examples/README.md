@@ -54,11 +54,11 @@ export GEMINI_API_KEY=...
 elixir examples/live_structured_provider_race.exs
 ```
 
-Both scripts use the Claude SDK lane and Codex Core lane, use their existing local CLI
+Both scripts use the Claude and Codex SDK lanes, use their existing local CLI
 authentication, and fail if any provider does not return the expected response.
 The local ASM and SDK checkouts must resolve to the same version of
 `cli_subprocess_core`. In a managed workspace, select the same local Core
-source for both checkouts before running the race.
+source for all three checkouts before running the race.
 The Claude lane defaults to Claude Opus 5.5 (`claude-opus-5-5`).
 Optional model overrides are `INFERENCE_RACE_GEMINI_MODEL`,
 `INFERENCE_RACE_CLAUDE_MODEL`, and `INFERENCE_RACE_CODEX_MODEL`.
@@ -74,7 +74,7 @@ elixir examples/live_gemini_ex.exs
 
 ## Agent Session Manager
 
-The standalone Codex examples install ASM 0.17.9 from Hex.
+The standalone Codex examples install ASM 0.17.10 and Codex SDK 0.22.3 from Hex.
 Install Make and a C++17 compiler for the native process helper.
 
 The ASM adapter is common-only. Provider-native tool controls are rejected until
@@ -85,7 +85,7 @@ providers but are deliberately refused by this semantic adapter.
 ```bash
 elixir examples/asm_adapter/text_only.exs \
   --provider codex \
-  --lane core \
+  --lane sdk \
   --model gpt-6.3-astra \
   --prompt "Reply with exactly: INFERENCE_ASM_OK"
 

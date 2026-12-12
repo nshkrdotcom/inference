@@ -1,6 +1,7 @@
 Mix.install([
   {:inference, path: Path.expand("../apps/inference", __DIR__)},
-  {:agent_session_manager, "~> 0.17.9"}
+  {:agent_session_manager, "~> 0.17.10"},
+  {:codex_sdk, "~> 0.22.3"}
 ])
 
 defmodule InferenceExamples.LiveASM do
@@ -36,7 +37,7 @@ defmodule InferenceExamples.LiveASM do
             lane!(
               System.get_env(
                 "INFERENCE_ASM_LANE",
-                if(provider == :codex, do: "core", else: "auto")
+                if(provider == :codex, do: "sdk", else: "auto")
               )
             )
         ]

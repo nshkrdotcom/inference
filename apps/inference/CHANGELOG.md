@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.6.2] - 2026-12-11
+
+- Restore the Codex SDK lane in the ASM examples with ASM 0.17.10 and Codex SDK 0.22.3. Provider packages remain optional.
+
 ## [0.6.1] - 2026-12-11
 
 - Use GPT-6.2 Sol by default in the Codex live examples and demonstrate GPT-6.3 Astra through the ASM Core lane.
@@ -126,6 +130,7 @@
   prompt text without forwarding internal `:prompt` options to Agent Session
   Manager.
 
+[0.6.2]: https://github.com/nshkrdotcom/inference/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/nshkrdotcom/inference/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/nshkrdotcom/inference/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/nshkrdotcom/inference/compare/v0.5.2...v0.5.3
