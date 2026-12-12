@@ -52,19 +52,20 @@ completion-only execution.
 ```bash
 elixir examples/asm_adapter/text_only.exs \
   --provider codex \
-  --model gpt-6.1-sol \
+  --lane core \
+  --model gpt-6.3-astra \
   --prompt "Reply with exactly: INFERENCE_ASM_OK"
 
 elixir examples/asm_adapter/tools_unsupported.exs \
   --provider codex \
-  --model gpt-6.1-sol
+  --model gpt-6.2-sol
 ```
 
-The 0.5.2 release was verified on 2026-10-27 with a live query through
-`Inference.Adapters.ASM`, ASM 0.17.4, and Codex SDK 0.21.4 on the `:sdk` lane.
-GPT-6.1 Sol at low reasoning effort returned exactly `INFERENCE_052_CODEX_OK`.
-This verifies the completion path; other provider paths were not live-tested
-for this dependency refresh.
+The text example installs ASM 0.17.9 from Hex.
+ASM requires CLI Subprocess Core 0.10.5. Install Make and a C++17 compiler
+for the native process helper. The Codex examples default to GPT-6.2 Sol
+in `live_asm.exs` and the provider races. The Astra command above returned
+`INFERENCE_ASM_OK` with Codex CLI 0.177.1 on 2026-12-11.
 
 ## ReqLlmNext
 
@@ -77,7 +78,7 @@ elixir examples/live_reqllm_next.exs
 
 ## ReqLLM Compatibility
 
-Installs the latest compatible Hex package, currently `req_llm ~> 1.31.0`.
+Installs the latest compatible Hex package, currently `req_llm ~> 1.32.0`.
 
 ```bash
 export GEMINI_API_KEY=... # or GOOGLE_API_KEY=...

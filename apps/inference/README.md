@@ -33,7 +33,7 @@ Add `:inference` to the application that wants the shared contract:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.6.0"}
+    {:inference, "~> 0.6.1"}
   ]
 end
 ```
@@ -43,11 +43,11 @@ Provider-specific dependencies are opt-in. For example:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.6.0"},
+    {:inference, "~> 0.6.1"},
     {:ollixir, "~> 0.2.1"},
     {:llama_cpp_sdk, "~> 0.2.0"},
-    {:gemini_ex, "..."},
-    {:agent_session_manager, "..."}
+    {:gemini_ex, "~> 0.19.1"},
+    {:agent_session_manager, "~> 0.17.9"}
   ]
 end
 ```

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.1] - 2026-12-11
+
+- Use GPT-6.2 Sol by default in the Codex live examples and demonstrate GPT-6.3 Astra through the ASM Core lane.
+- Install ASM 0.17.9 from Hex in the standalone Codex completion examples. Provider libraries remain optional for Inference.
+- Refresh the optional provider installation guide and ReqLLM example.
+
 ## [0.6.0] - 2026-12-05
 
 - Add optional `Inference.Adapters.Ollixir` and `Inference.Adapters.LlamaCpp` adapters supporting chat completions, streaming, structured JSON output, GBNF grammar (llama.cpp), health probes, and normalized provider errors without adding runtime dependencies to `:inference`.
@@ -120,6 +126,7 @@
   prompt text without forwarding internal `:prompt` options to Agent Session
   Manager.
 
+[0.6.1]: https://github.com/nshkrdotcom/inference/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/nshkrdotcom/inference/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/nshkrdotcom/inference/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/nshkrdotcom/inference/compare/v0.5.1...v0.5.2

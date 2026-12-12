@@ -46,7 +46,8 @@ Inference.Client.new!(
   adapter: Inference.Adapters.ASM,
   admitted_kinds: [:agent_session],
   provider: :codex,
-  model: "gpt-6.1-sol"
+  model: "gpt-6.2-sol",
+  defaults: [lane: :core]
 )
 ```
 
