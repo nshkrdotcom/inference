@@ -38,7 +38,7 @@ structured outputs (plus GBNF grammar for `llama-server`), and confirm that
 
 ## Concurrent Provider Race
 
-The text race launches GeminiEx, Claude Agent SDK through ASM, and Codex SDK
+The text race launches GeminiEx, Claude Agent SDK through ASM, and Codex
 through ASM concurrently. It prints each real response as it finishes:
 
 ```bash
@@ -54,11 +54,11 @@ export GEMINI_API_KEY=...
 elixir examples/live_structured_provider_race.exs
 ```
 
-Both scripts force the Claude and Codex SDK lanes, use their existing local CLI
+Both scripts use the Claude SDK lane and Codex Core lane, use their existing local CLI
 authentication, and fail if any provider does not return the expected response.
 The local ASM and SDK checkouts must resolve to the same version of
 `cli_subprocess_core`. In a managed workspace, select the same local Core
-source for all three checkouts before running the race.
+source for both checkouts before running the race.
 The Claude lane defaults to Claude Opus 5.5 (`claude-opus-5-5`).
 Optional model overrides are `INFERENCE_RACE_GEMINI_MODEL`,
 `INFERENCE_RACE_CLAUDE_MODEL`, and `INFERENCE_RACE_CODEX_MODEL`.
@@ -74,8 +74,8 @@ elixir examples/live_gemini_ex.exs
 
 ## Agent Session Manager
 
-Requires the local `agent_session_manager` repository. Provider/session details
-are passed through to ASM.
+The standalone Codex examples install ASM 0.17.9 from Hex.
+Install Make and a C++17 compiler for the native process helper.
 
 The ASM adapter is common-only. Provider-native tool controls are rejected until
 ASM has a proven all-provider host-tool contract. Successful completion-only
@@ -85,17 +85,18 @@ providers but are deliberately refused by this semantic adapter.
 ```bash
 elixir examples/asm_adapter/text_only.exs \
   --provider codex \
-  --model gpt-6.1-sol \
+  --lane core \
+  --model gpt-6.3-astra \
   --prompt "Reply with exactly: INFERENCE_ASM_OK"
 
 elixir examples/asm_adapter/tools_unsupported.exs \
   --provider codex \
-  --model gpt-6.1-sol
+  --model gpt-6.2-sol
 ```
 
 ## ReqLLM Compatibility
 
-Installs the latest compatible Hex package, currently `req_llm ~> 1.31.0`.
+Installs the latest compatible Hex package, currently `req_llm ~> 1.32.0`.
 
 ```bash
 export GEMINI_API_KEY=... # or GOOGLE_API_KEY=...

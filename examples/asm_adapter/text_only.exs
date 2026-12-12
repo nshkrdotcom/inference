@@ -1,6 +1,6 @@
 Mix.install([
   {:inference, path: Path.expand("../../apps/inference", __DIR__)},
-  {:agent_session_manager, path: Path.expand("../../../agent_session_manager", __DIR__)}
+  {:agent_session_manager, "~> 0.17.9"}
 ])
 
 defmodule InferenceExamples.ASMTextOnly do
@@ -39,7 +39,7 @@ defmodule InferenceExamples.ASMTextOnly do
     prompt =
       if String.trim(prompt) == "", do: "Reply with exactly: INFERENCE_ASM_OK", else: prompt
 
-    lane = opts |> Keyword.get(:lane, "auto") |> lane!()
+    lane = opts |> Keyword.get(:lane, if(provider == :codex, do: "core", else: "auto")) |> lane!()
 
     client =
       Inference.Client.new!(

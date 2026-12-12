@@ -1,10 +1,7 @@
-Mix.install(
-  [
-    {:inference, path: Path.expand("../apps/inference", __DIR__)},
-    {:agent_session_manager, path: Path.expand("../../agent_session_manager", __DIR__)}
-  ],
-  force: true
-)
+Mix.install([
+  {:inference, path: Path.expand("../apps/inference", __DIR__)},
+  {:agent_session_manager, "~> 0.17.9"}
+])
 
 defmodule InferenceExamples.LiveASM do
   @moduledoc false
@@ -33,9 +30,15 @@ defmodule InferenceExamples.LiveASM do
         adapter: Inference.Adapters.ASM,
         admitted_kinds: [:agent_session],
         provider: provider,
-        model: System.get_env("INFERENCE_ASM_MODEL", "gpt-6.1-sol"),
+        model: System.get_env("INFERENCE_ASM_MODEL", "gpt-6.2-sol"),
         defaults: [
-          lane: lane!(System.get_env("INFERENCE_ASM_LANE", "auto"))
+          lane:
+            lane!(
+              System.get_env(
+                "INFERENCE_ASM_LANE",
+                if(provider == :codex, do: "core", else: "auto")
+              )
+            )
         ]
       )
 
