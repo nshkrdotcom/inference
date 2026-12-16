@@ -1,7 +1,7 @@
 defmodule Elixir.Gemini.Error do
   @moduledoc false
   # Hand-written stand-in for the real `Gemini.Error` struct in
-  # `/home/home/p/g/n/gemini_ex/lib/gemini/error.ex`.
+  # `gemini_ex/lib/gemini/error.ex`.
 
   defexception [:type, :message, :http_status, :api_reason, :details, :original_error]
 end

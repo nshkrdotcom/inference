@@ -18,7 +18,7 @@ defmodule Inference.Adapters.ProviderError do
   @llama_cpp_error LlamaCppSdk.Error
 
   # ASM.Error kind -> Inference.Error category
-  # (/home/home/p/g/n/agent_session_manager/lib/asm/error.ex)
+  # (agent_session_manager/lib/asm/error.ex)
   @asm_categories %{
     timeout: :timeout,
     rate_limit: :rate_limited,
@@ -30,7 +30,7 @@ defmodule Inference.Adapters.ProviderError do
   }
 
   # Gemini.Error type -> Inference.Error category
-  # (/home/home/p/g/n/gemini_ex/lib/gemini/error.ex)
+  # (gemini_ex/lib/gemini/error.ex)
   @gemini_categories %{
     auth_error: :missing_credentials,
     config_error: :invalid,

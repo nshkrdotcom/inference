@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file defines the working contract for `/home/home/p/g/n/inference`.
+This file defines the working contract for `inference`.
 
 ## Purpose
 
@@ -34,7 +34,7 @@ Jido-owned `Inference.Adapter` implementation that translates shared
 execution and durable run truth.
 
 When changing shared semantics that the Jido adapter depends on, run this
-package gate and then run `mix ci` in `/home/home/p/g/n/jido_integration`.
+package gate and then run `mix ci` in `jido_integration`.
 
 ## Dependency Sources And Runtime Env
 
@@ -56,7 +56,7 @@ package gate and then run `mix ci` in `/home/home/p/g/n/jido_integration`.
 
 ## Validation
 
-Run from `/home/home/p/g/n/inference/apps/inference`:
+Run from `apps/inference`:
 
 ```bash
 mix deps.get

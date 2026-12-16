@@ -1,7 +1,7 @@
 defmodule Elixir.ASM.Error do
   @moduledoc false
   # Hand-written stand-in for the real `ASM.Error` struct in
-  # `/home/home/p/g/n/agent_session_manager/lib/asm/error.ex`. This package
+  # `agent_session_manager/lib/asm/error.ex`. This package
   # declares no provider dependency, so the adapter must classify the struct
   # structurally.
 
