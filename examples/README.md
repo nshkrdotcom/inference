@@ -74,7 +74,7 @@ elixir examples/live_gemini_ex.exs
 
 ## Agent Session Manager
 
-The standalone Codex examples install ASM 0.17.10 and Codex SDK 0.22.3 from Hex.
+The standalone Codex examples install ASM 0.17.11 and Codex SDK 0.23.0 from Hex.
 Install Make and a C++17 compiler for the native process helper.
 
 The ASM adapter is common-only. Provider-native tool controls are rejected until

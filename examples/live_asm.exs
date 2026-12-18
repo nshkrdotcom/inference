@@ -1,7 +1,7 @@
 Mix.install([
   {:inference, path: Path.expand("../apps/inference", __DIR__)},
-  {:agent_session_manager, "~> 0.17.10"},
-  {:codex_sdk, "~> 0.22.3"}
+  {:agent_session_manager, "~> 0.17.11"},
+  {:codex_sdk, "~> 0.23.0"}
 ])
 
 defmodule InferenceExamples.LiveASM do

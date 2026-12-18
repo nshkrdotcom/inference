@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.6.3] - 2026-12-18
+
+- Refresh the package lock and verify inference contracts with the current tooling.
+- Refresh live consumer examples for Gemini Helium, ASM 0.17.11 and Codex SDK 0.23.0.
+
 ## [0.6.2] - 2026-12-11
 
 - Restore the Codex SDK lane in the ASM examples with ASM 0.17.10 and Codex SDK 0.22.3. Provider packages remain optional.

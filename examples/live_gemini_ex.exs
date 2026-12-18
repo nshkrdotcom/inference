@@ -4,7 +4,7 @@ Mix.install([
 ])
 
 api_key = System.fetch_env!("GEMINI_API_KEY")
-model = System.get_env("INFERENCE_GEMINI_MODEL", "gemini-3.1-flash-lite-preview")
+model = System.get_env("INFERENCE_GEMINI_MODEL", "gemini-helium")
 
 prompt =
   System.get_env("INFERENCE_GEMINI_PROMPT", "Say hello from GeminiEx in one short sentence.")

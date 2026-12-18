@@ -4,7 +4,7 @@ defmodule InferenceWorkspace.MixProject do
   def project do
     [
       app: :inference_workspace,
-      version: "0.6.2",
+      version: "0.6.3",
       apps_path: "apps",
       deps: deps(),
       aliases: aliases()
