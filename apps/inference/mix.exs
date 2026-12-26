@@ -1,7 +1,7 @@
 defmodule Inference.MixProject do
   use Mix.Project
 
-  @version "0.6.3"
+  @version "0.6.4"
   @source_url "https://github.com/nshkrdotcom/inference"
   @homepage_url "https://hex.pm/packages/inference"
   @docs_url "https://hexdocs.pm/inference"

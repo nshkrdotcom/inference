@@ -61,8 +61,8 @@ elixir examples/asm_adapter/tools_unsupported.exs \
   --model gpt-6.2-sol
 ```
 
-The text example installs ASM 0.17.11 and Codex SDK 0.23.0 from Hex.
-ASM requires CLI Subprocess Core 0.11.0. Install Make and a C++17 compiler
+The text example installs ASM 0.18.0 and Codex SDK 0.23.0 from Hex.
+ASM requires CLI Subprocess Core 0.12.0. Install Make and a C++17 compiler
 for the native process helper. The Codex examples default to GPT-6.2 Sol
 in `live_asm.exs` and the provider races. The Astra command above returned
 `INFERENCE_ASM_OK` with Codex CLI 0.177.1 on 2026-12-11.

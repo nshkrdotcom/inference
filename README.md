@@ -13,7 +13,7 @@
   </a>
 </p>
 
-This repository contains the Elixir `:inference` 0.6.3 package.
+This repository contains the Elixir `:inference` 0.6.4 package.
 
 The package README, installation notes, HexDocs overview, and project asset live
 in [`apps/inference/README.md`](apps/inference/README.md).

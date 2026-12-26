@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.4] - 2026-12-25
+
+- Refresh live consumer examples and optional-provider docs for ASM 0.18.0 and
+  CLI Subprocess Core 0.12.0.
+- Refresh the lockfile, including `earmark_parser` 1.4.49.
+
 ## [0.6.3] - 2026-12-18
 
 - Refresh the package lock and verify inference contracts with the current tooling.

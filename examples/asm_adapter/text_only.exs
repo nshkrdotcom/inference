@@ -1,6 +1,6 @@
 Mix.install([
   {:inference, path: Path.expand("../../apps/inference", __DIR__)},
-  {:agent_session_manager, "~> 0.17.11"},
+  {:agent_session_manager, "~> 0.18.0"},
   {:codex_sdk, "~> 0.23.0"}
 ])
 
