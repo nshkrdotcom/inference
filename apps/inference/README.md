@@ -1,17 +1,13 @@
 <p align="center">
-  <img src="assets/inference.svg" alt="Inference" width="200" />
+  <img src="assets/inference.svg" alt="Inference" width="200" height="200">
+</p>
+
+<p align="center">
+  <a href="https://github.com/nshkrdotcom/inference"><img src="https://img.shields.io/badge/GitHub-nshkrdotcom%2Finference-24292e?logo=github" alt="GitHub"></a>
+  <a href="https://github.com/nshkrdotcom/inference/blob/main/apps/inference/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
 </p>
 
 # Inference
-
-<p align="center">
-  <a href="https://opensource.org/licenses/MIT">
-    <img alt="MIT License" src="https://img.shields.io/badge/license-MIT-0f172a?style=for-the-badge" />
-  </a>
-  <a href="https://github.com/nshkrdotcom/inference">
-    <img alt="GitHub" src="https://img.shields.io/badge/github-nshkrdotcom%2Finference-111827?style=for-the-badge&logo=github" />
-  </a>
-</p>
 
 `inference` provides reusable Elixir contracts for semantic model inference:
 requests, responses, clients, adapters, capabilities, trace metadata,
@@ -74,8 +70,7 @@ Jido governed execution is owned by `jido_integration`. The Jido-owned adapter
 implements `Inference.Adapter` from that repository and translates shared
 requests into governed control-plane execution.
 
-That governed lane is required release scope for platforms that use universal
-auth authority. It remains outside the core `:inference` package so direct
+Use the governed lane when your platform supplies universal auth authority. It remains outside the core `:inference` package so direct
 standalone adapters stay reusable, while governed deployments carry authority
 refs, credential handles or leases, target grants, and redacted trace evidence
 through the Jido-owned adapter.
@@ -170,3 +165,7 @@ Requests can also be built explicitly:
 - [Live Examples](live-examples.html)
 - [Jido Integration Ownership](jido-integration.html)
 - [Migrating to 0.3](migrating-to-0-3.html)
+
+## License
+
+Licensed under the [MIT License](LICENSE).

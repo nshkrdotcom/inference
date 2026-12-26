@@ -20,8 +20,6 @@ defmodule Inference.SourcePolicyTest do
     ".formatter.exs",
     ".gitignore",
     ".tool-versions",
-    "AGENTS.md",
-    "CHECKLIST.md",
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
