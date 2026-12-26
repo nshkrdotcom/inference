@@ -181,3 +181,12 @@ Existing `Inference.complete/3` and `Inference.stream/3` still work with legacy
 adapters. A legacy adapter cannot acquire physical stopping capabilities merely
 by being wrapped in a caller task. The Mock adapter provides already-decided
 responses for facade and demand examples without advertising physical stop.
+
+## Stopping a dedicated run
+
+For a dedicated local ASM stream, pass `required_stop_evidence: [:transport_closed]` to `Inference.start_stream/3`. Match `{:ok, execution, events}` and consume the stream once. Inspect `cleanup.evidence` in the terminal result returned through `Inference.await/2`.
+
+A cancellation acknowledgment records the decision. Check the receipt for
+`:transport_closed` before reusing resources. A wait timeout leaves cleanup
+running. Local transport closure cannot prove descendant exit, remote
+termination or the end of billing.
