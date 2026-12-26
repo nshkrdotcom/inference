@@ -8,7 +8,7 @@ dependencies. It does not mean this repository publishes a package per adapter.
 No extra dependency is required:
 
 ```elixir
-{:inference, "~> 0.6.4"}
+{:inference, "~> 0.7.0"}
 ```
 
 ## Ollixir (Local or Remote Ollama)
@@ -16,7 +16,7 @@ No extra dependency is required:
 Install `ollixir` in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.4"},
+{:inference, "~> 0.7.0"},
 {:ollixir, "~> 0.2.1"}
 ```
 
@@ -31,7 +31,7 @@ enforcement (`require_local: true`).
 Install `llama_cpp_sdk` in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.4"},
+{:inference, "~> 0.7.0"},
 {:llama_cpp_sdk, "~> 0.2.0"}
 ```
 
@@ -46,7 +46,7 @@ and endpoint-based locality enforcement (`require_local: true`).
 Install the direct Gemini API SDK in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.4"},
+{:inference, "~> 0.7.0"},
 {:gemini_ex, "~> 0.19.2"}
 ```
 
@@ -59,15 +59,15 @@ route for this adapter.
 Install Agent Session Manager in the consuming app:
 
 ```elixir
-{:inference, "~> 0.6.4"},
-{:agent_session_manager, "~> 0.18.0"},
-{:codex_sdk, "~> 0.23.1"}, # for the Codex SDK lane
-{:claude_agent_sdk, "~> 0.21.4"} # for the Claude SDK lane
+{:inference, "~> 0.7.0"},
+{:agent_session_manager, "~> 0.19.0"},
+{:codex_sdk, "~> 0.24.0"}, # for the Codex SDK lane
+{:claude_agent_sdk, "~> 0.22.0"} # for the Claude SDK lane
 ```
 
 Use `Inference.Adapters.ASM` with a provider atom or session reference.
-For Codex, set `defaults: [lane: :sdk]` with Codex SDK 0.23.1 and ASM 0.18.0.
-Both use CLI Subprocess Core 0.12.0. The `:core` lane is also available without the SDK.
+For Codex, set `defaults: [lane: :sdk]` with Codex SDK 0.24.0 and ASM 0.19.0.
+Both use CLI Subprocess Core 0.13.0. The `:core` lane is also available without the SDK.
 
 ASM reports `:agent_session`, so clients must set
 `admitted_kinds: [:agent_session]`. Antigravity is the current Google
@@ -120,7 +120,7 @@ overrides the runtime module.
 Install ReqLlmNext where broad hosted-provider coverage is needed:
 
 ```elixir
-{:inference, "~> 0.6.4"},
+{:inference, "~> 0.7.0"},
 {:req_llm_next, "..."}
 ```
 
@@ -132,7 +132,7 @@ Use `Inference.Adapters.ReqLlmNext`.
 ReqLlmNext for new broad hosted-provider work.
 
 ```elixir
-{:inference, "~> 0.6.4"},
+{:inference, "~> 0.7.0"},
 {:req_llm, "~> 1.32.0"}
 ```
 

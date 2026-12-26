@@ -17,6 +17,7 @@ defmodule Inference.Adapters.ASMTest do
   use ExUnit.Case, async: true
 
   alias Inference.Adapters.ASM, as: ASMAdapter
+  alias Inference.Adapters.ASM.Delivery
   alias Inference.{Capability, Client, Error}
 
   defmodule FakeResult do
@@ -66,6 +67,29 @@ defmodule Inference.Adapters.ASMTest do
       [%{text: "delta"}]
     end
 
+    def stream_attempt(session, prompt, opts, _control) do
+      {:ok, stream(session, prompt, opts), %{execution_id: "asm-test"}}
+    end
+
+    def attempt_result(events), do: %FakeResult{text: Enum.map_join(events, & &1.text)}
+
+    def await_attempt(h, _) do
+      {:ok,
+       %{
+         execution_id: h.execution_id,
+         decision: :completed,
+         reason: nil,
+         cleanup: %{status: :partial, achieved: [], unresolved: ["transport"]},
+         usage: %{confidence: :unknown, input_tokens: nil, output_tokens: nil}
+       }}
+    end
+
+    def cancel_attempt(%{owner: owner}, reason, _) do
+      send(owner, {:cancel, reason})
+      {:ok, :accepted}
+    end
+
+    def cancel_attempt(_, _, _), do: {:ok, :accepted}
     def stop_session(_session), do: :ok
   end
 
@@ -121,6 +145,47 @@ defmodule Inference.Adapters.ASMTest do
       model: "claude-model",
       adapter_opts: Keyword.merge([asm_module: FakeASM], Keyword.get(opts, :adapter_opts, []))
     )
+  end
+
+  test "execution preserves partial evidence and delivers only on demand" do
+    client = client(adapter_opts: [asm_provider_features_module: FakeProviderFeatures])
+
+    assert {:error, _} =
+             Inference.start(client, "test", required_stop_evidence: [:process_tree_reaped])
+
+    refute_received {:asm_start_session, _}
+    assert {:ok, h} = Inference.start(client, "test", [])
+
+    assert {:ok, %{result: %{text: "delta"}, cleanup: %{status: :partial}}} =
+             Inference.await(h, 1000)
+
+    assert {:ok, h, events} = Inference.start_stream(client, "test", [])
+    refute_received {:inference_stream, _, _, _}
+    assert [%{type: :delta, data: "delta"}, %{type: :done}] = Enum.to_list(events)
+    assert {:ok, %{decision: :completed}} = Inference.await(h, 1000)
+  end
+
+  test "abandoning a pull subscription cancels only the corresponding attempt" do
+    control = %{operation: :stream, execution_timeout_ms: 2000, cleanup_timeout_ms: 1000}
+    owner = self()
+
+    producer = fn emit ->
+      emit.(%Inference.StreamEvent{type: :delta, data: "first"})
+      send(owner, {:producer, self()})
+
+      receive do
+        :finish -> {:ok, nil}
+      end
+    end
+
+    {:ok, %{ref: ref}} =
+      Delivery.start(FakeASM, %{owner: owner, execution_id: "pull-test"}, control, producer)
+
+    events = Inference.ExecutionStream.enumerable(ASMAdapter, ref)
+    assert [%{data: "first"}] = Enum.take(events, 1)
+    assert_receive {:cancel, :consumer_closed}
+    assert_receive {:producer, pid}
+    send(pid, :finish)
   end
 
   describe "INF-1 the strict-common preflight is gone" do

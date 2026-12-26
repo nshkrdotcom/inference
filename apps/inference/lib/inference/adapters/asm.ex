@@ -32,6 +32,88 @@ defmodule Inference.Adapters.ASM do
   @asm_provider_features ASM.ProviderFeatures
   @structured_output_feature :structured_output
   @completion_only_feature :completion_only
+  @behaviour Inference.ExecutionAdapter
+  alias Inference.Adapters.ASM.Delivery
+
+  @impl Inference.ExecutionAdapter
+  def capabilities(client, _operation) do
+    module = Keyword.get(client.adapter_opts, :asm_module, ASM)
+
+    if Code.ensure_loaded?(module) and function_exported?(module, :stream_attempt, 4) and
+         completion_only_capability(client).support == :supported do
+      %{transport_closed: :supported}
+    else
+      %{}
+    end
+  end
+
+  @impl Inference.ExecutionAdapter
+  def start(client, request, control) do
+    module = Keyword.get(client.adapter_opts, :asm_module, ASM)
+
+    with :ok <- Shared.ensure_dependency(module),
+         :ok <- ensure_completion_only_supported(client),
+         true <- function_exported?(module, :stream_attempt, 4),
+         {:ok, opts} <- stream_opts(client, request),
+         {:ok, session, opts, ownership} <- stream_session(module, client, request, opts) do
+      controls =
+        Map.take(control, [
+          :owner,
+          :cleanup_timeout_ms,
+          :execution_timeout_ms,
+          :required_stop_evidence
+        ])
+        |> Map.to_list()
+
+      case module.stream_attempt(session, prompt(request), opts, controls) do
+        {:ok, events, h} ->
+          producer = producer(events, module, session, ownership, client, request)
+
+          Delivery.start(module, h, control, producer)
+
+        error ->
+          stop_managed(module, session, ownership)
+          error
+      end
+    else
+      false -> {:error, :runtime_unavailable}
+      error -> error
+    end
+  end
+
+  defp stop_managed(module, session, :managed), do: module.stop_session(session)
+  defp stop_managed(_, _, :external), do: :ok
+
+  defp producer(events, module, session, ownership, client, request) do
+    fn emit ->
+      events
+      |> maybe_close_after_stream(module, session, ownership)
+      |> Stream.each(fn event -> Enum.each(stream_events(event), emit) end)
+      |> module.attempt_result()
+      |> project_result(client, request)
+    end
+  end
+
+  defp project_result(%{error: error}, _, _) when not is_nil(error),
+    do: {:error, Shared.normalize_error(error, adapter: __MODULE__)}
+
+  defp project_result(result, client, request) do
+    with {:ok, result} <- reject_tool_calls(result) do
+      {:ok,
+       Shared.response_from_result(result, client, request, metadata: metadata(result, client))}
+    end
+  end
+
+  @impl Inference.ExecutionAdapter
+  def cancel(%{module: module, handle: h}, why, timeout),
+    do: module.cancel_attempt(h, why, timeout)
+
+  @impl Inference.ExecutionAdapter
+  defdelegate await(ref, timeout), to: Delivery
+  @impl Inference.ExecutionAdapter
+  defdelegate subscribe(ref, consumer, opts), to: Delivery
+  @impl Inference.ExecutionAdapter
+  defdelegate unsubscribe(sub), to: Delivery
 
   @impl true
   def provider_kind, do: :agent_session

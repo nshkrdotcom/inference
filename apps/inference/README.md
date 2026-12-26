@@ -29,7 +29,7 @@ Add `:inference` to the application that wants the shared contract:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.6.4"}
+    {:inference, "~> 0.7.0"}
   ]
 end
 ```
@@ -39,12 +39,12 @@ Provider-specific dependencies are opt-in. For example:
 ```elixir
 def deps do
   [
-    {:inference, "~> 0.6.4"},
+    {:inference, "~> 0.7.0"},
     {:ollixir, "~> 0.2.1"},
     {:llama_cpp_sdk, "~> 0.2.0"},
     {:gemini_ex, "~> 0.19.2"},
-    {:agent_session_manager, "~> 0.18.0"},
-    {:codex_sdk, "~> 0.23.1"}
+    {:agent_session_manager, "~> 0.19.0"},
+    {:codex_sdk, "~> 0.24.0"}
   ]
 end
 ```
@@ -165,6 +165,10 @@ Requests can also be built explicitly:
 - [Live Examples](live-examples.html)
 - [Jido Integration Ownership](jido-integration.html)
 - [Migrating to 0.3](migrating-to-0-3.html)
+
+## Observing cleanup
+
+Use the ASM execution adapter with a dedicated local CLI stream and request `:transport_closed` evidence. A cancellation acknowledgment records a decision. A clean receipt confirms closure of the dedicated transport only. It cannot certify descendant or remote provider termination. Await the handle within 30 seconds of settlement.
 
 ## License
 

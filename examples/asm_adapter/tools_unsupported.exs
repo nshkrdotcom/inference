@@ -1,6 +1,6 @@
 Mix.install([
   {:inference, path: Path.expand("../../apps/inference", __DIR__)},
-  {:agent_session_manager, "~> 0.18.0"}
+  {:agent_session_manager, "~> 0.19.0"}
 ])
 
 defmodule InferenceExamples.ASMToolsUnsupported do
