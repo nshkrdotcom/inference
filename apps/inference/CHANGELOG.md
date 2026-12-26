@@ -2,6 +2,7 @@
 
 ## [0.6.4] - 2026-12-25
 
+- Use Claude SDK 0.21.4 and Codex SDK 0.23.1 with ASM 0.18.0. The Claude race example pins Opus 5.6.
 - Map the ASM provider name `grok` to `:grok` and document `grok_cli_sdk`.
 - Refresh live consumer examples and optional-provider docs for ASM 0.18.0 and
   CLI Subprocess Core 0.12.0.
@@ -142,6 +143,8 @@
   prompt text without forwarding internal `:prompt` options to Agent Session
   Manager.
 
+[0.6.4]: https://github.com/nshkrdotcom/inference/compare/v0.6.3...v0.6.4
+[0.6.3]: https://github.com/nshkrdotcom/inference/compare/v0.6.2...v0.6.3
 [0.6.2]: https://github.com/nshkrdotcom/inference/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/nshkrdotcom/inference/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/nshkrdotcom/inference/compare/v0.5.3...v0.6.0

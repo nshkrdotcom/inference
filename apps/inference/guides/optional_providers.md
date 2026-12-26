@@ -61,12 +61,12 @@ Install Agent Session Manager in the consuming app:
 ```elixir
 {:inference, "~> 0.6.4"},
 {:agent_session_manager, "~> 0.18.0"},
-{:codex_sdk, "~> 0.23.0"}, # for the Codex SDK lane
-{:claude_agent_sdk, "~> 0.21.3"} # for the Claude SDK lane
+{:codex_sdk, "~> 0.23.1"}, # for the Codex SDK lane
+{:claude_agent_sdk, "~> 0.21.4"} # for the Claude SDK lane
 ```
 
 Use `Inference.Adapters.ASM` with a provider atom or session reference.
-For Codex, set `defaults: [lane: :sdk]` with Codex SDK 0.23.0 and ASM 0.18.0.
+For Codex, set `defaults: [lane: :sdk]` with Codex SDK 0.23.1 and ASM 0.18.0.
 Both use CLI Subprocess Core 0.12.0. The `:core` lane is also available without the SDK.
 
 ASM reports `:agent_session`, so clients must set

@@ -59,7 +59,7 @@ authentication, and fail if any provider does not return the expected response.
 The local ASM and SDK checkouts must resolve to the same version of
 `cli_subprocess_core`. In a managed workspace, select the same local Core
 source for all three checkouts before running the race.
-The Claude lane defaults to Claude Opus 5.5 (`claude-opus-5-5`).
+The Claude lane defaults to Claude Opus 5.6 (`claude-opus-5-6`).
 Optional model overrides are `INFERENCE_RACE_GEMINI_MODEL`,
 `INFERENCE_RACE_CLAUDE_MODEL`, and `INFERENCE_RACE_CODEX_MODEL`.
 
@@ -74,7 +74,7 @@ elixir examples/live_gemini_ex.exs
 
 ## Agent Session Manager
 
-The standalone Codex examples install ASM 0.18.0 and Codex SDK 0.23.0 from Hex.
+The standalone Codex examples install ASM 0.18.0 and Codex SDK 0.23.1 from Hex.
 Install Make and a C++17 compiler for the native process helper.
 
 The ASM adapter is common-only. Provider-native tool controls are rejected until

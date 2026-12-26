@@ -48,7 +48,7 @@ def deps do
     {:llama_cpp_sdk, "~> 0.2.0"},
     {:gemini_ex, "~> 0.19.2"},
     {:agent_session_manager, "~> 0.18.0"},
-    {:codex_sdk, "~> 0.23.0"}
+    {:codex_sdk, "~> 0.23.1"}
   ]
 end
 ```
