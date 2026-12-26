@@ -87,7 +87,7 @@ defmodule Inference.DependencyBoundaryTest do
     refute "build_support" in package[:files]
     assert project[:docs][:assets] == %{"assets" => "assets"}
     assert project[:docs][:homepage_url] == "https://hexdocs.pm/inference"
-    assert changelog =~ "## [0.7.0] - 2026-12-25"
+    assert changelog =~ "## [0.7.0] - 2026-12-26"
     assert license =~ "MIT License"
     assert root_mix =~ ~s({:ex_doc, "~> 0.40.5", only: [:dev, :test], runtime: false})
   end
