@@ -22,7 +22,7 @@ Claude and Codex continue to support text completion, streaming, and
 schema-driven structured output through ASM's locked `completion_only: true`
 profile.
 
-Amp, Antigravity, and Cursor remain recognized ASM agent-session providers, but
+Amp, Antigravity, and Grok remain recognized ASM agent-session providers, but
 their SDK feature manifests do not currently prove completion-only execution.
 Inference now returns `Inference.Error` with category
 `:unsupported_capability` before query or stream dispatch for those providers.
@@ -38,5 +38,5 @@ final gate.
 ## Dependency Boundary
 
 Inference remains provider-neutral. Do not add Codex, Claude, Amp,
-Antigravity, Cursor, or ASM as direct dependencies of the package itself.
+Antigravity, Grok, or ASM as direct dependencies of the package itself.
 Provider dependencies belong in the consuming application.

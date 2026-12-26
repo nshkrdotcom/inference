@@ -16,7 +16,7 @@ defmodule InferenceExamples.ASMToolsUnsupported do
     "antigravity" => :antigravity,
     "claude" => :claude,
     "codex" => :codex,
-    "cursor" => :cursor
+    "grok" => :grok
   }
 
   def main(argv) do

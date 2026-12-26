@@ -66,9 +66,9 @@ Scope: work only in this repository. The real package is
 
 - [x] Read ASM's total feature manifest at runtime.
 - [x] Report completion-only, text, streaming, and structured-output support
-      for Claude, Codex, Amp, Antigravity, and Cursor.
+      for Claude, Codex, Amp, Antigravity, and Grok.
 - [x] Keep Claude and Codex enabled for completion-only inference.
-- [x] Refuse Amp, Antigravity, and Cursor before query or stream dispatch.
+- [x] Refuse Amp, Antigravity, and Grok before query or stream dispatch.
 - [x] Preserve the no-provider-SDK dependency boundary.
 - [x] Update the dependency-source helper to the five-provider release DAG.
 - [x] Prepare the `0.3.0` release metadata and migration guide.

@@ -13,7 +13,7 @@ defmodule Inference.DependencyBoundaryTest do
     :codex_sdk,
     :amp_sdk,
     :antigravity_cli_sdk,
-    :cursor_cli_sdk
+    :grok_cli_sdk
   ]
 
   test "inference does not declare provider SDK deps" do
@@ -54,7 +54,7 @@ defmodule Inference.DependencyBoundaryTest do
     assert docs =~ "Antigravity"
     assert docs =~ "current Google coding-agent"
     assert asm_examples =~ ~s("antigravity" => :antigravity)
-    assert asm_examples =~ ~s("cursor" => :cursor)
+    assert asm_examples =~ ~s("grok" => :grok)
     refute asm_examples =~ ~s("gemini" => :gemini)
   end
 

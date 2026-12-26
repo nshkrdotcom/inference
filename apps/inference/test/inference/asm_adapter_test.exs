@@ -81,7 +81,7 @@ defmodule Inference.Adapters.ASMTest do
   defmodule FakeProviderFeatures do
     @moduledoc false
 
-    @providers [:amp, :antigravity, :claude, :codex, :cursor]
+    @providers [:amp, :antigravity, :claude, :codex, :grok]
     @completion_supported [:claude, :codex]
 
     def common_feature(provider, :completion_only) when provider in @providers do
@@ -233,7 +233,7 @@ defmodule Inference.Adapters.ASMTest do
     end
 
     test "known unsupported providers fail before query dispatch" do
-      for provider <- [:amp, :antigravity, :cursor] do
+      for provider <- [:amp, :antigravity, :grok] do
         client =
           client(
             provider: provider,
@@ -253,7 +253,7 @@ defmodule Inference.Adapters.ASMTest do
     end
 
     test "known unsupported providers fail before stream dispatch" do
-      for provider <- [:amp, :antigravity, :cursor] do
+      for provider <- [:amp, :antigravity, :grok] do
         client =
           client(
             provider: provider,
@@ -358,7 +358,7 @@ defmodule Inference.Adapters.ASMTest do
     end
 
     test "all five ASM providers report total completion-dependent capabilities" do
-      for provider <- [:amp, :antigravity, :claude, :codex, :cursor] do
+      for provider <- [:amp, :antigravity, :claude, :codex, :grok] do
         client =
           client(
             provider: provider,
@@ -378,7 +378,7 @@ defmodule Inference.Adapters.ASMTest do
     end
 
     test "all five ASM providers report total structured-output capabilities" do
-      for provider <- [:amp, :antigravity, :claude, :codex, :cursor] do
+      for provider <- [:amp, :antigravity, :claude, :codex, :grok] do
         client =
           client(
             provider: provider,

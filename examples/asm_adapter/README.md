@@ -5,7 +5,7 @@ These examples belong to the `inference` repo because they exercise
 examples.
 
 Use Claude or Codex for successful completion-only calls. Amp, Antigravity, and
-Cursor are valid ASM agent-session providers, but the Inference adapter refuses
+Grok are valid ASM agent-session providers, but the Inference adapter refuses
 them until their SDK feature manifests prove the completion-only contract.
 
 ## Examples

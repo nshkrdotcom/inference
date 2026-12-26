@@ -44,7 +44,7 @@ elixir examples/live_gemini_ex.exs
 
 ## Agent Session Manager
 
-The completion-only examples use Claude or Codex. Amp, Antigravity, and Cursor
+The completion-only examples use Claude or Codex. Amp, Antigravity, and Grok
 are recognized ASM providers, but Inference intentionally returns a typed
 unsupported-capability error for them until their SDK feature manifests prove
 completion-only execution.

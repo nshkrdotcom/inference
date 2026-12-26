@@ -12,7 +12,7 @@ defmodule InferenceExamples.LiveASM do
     "antigravity" => :antigravity,
     "claude" => :claude,
     "codex" => :codex,
-    "cursor" => :cursor
+    "grok" => :grok
   }
 
   @lanes %{

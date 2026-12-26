@@ -95,9 +95,9 @@ whose SDK feature manifest proves `completion_only: true`:
 | Codex | `codex_sdk` | supported | supported |
 | Amp | `amp_sdk` | unsupported | unsupported |
 | Antigravity | `antigravity_cli_sdk` | unsupported | unsupported |
-| Cursor | `cursor_cli_sdk` | unsupported | unsupported |
+| Grok | `grok_cli_sdk` | unsupported | unsupported |
 
-Amp, Antigravity, and Cursor remain valid ASM providers for agent-session work,
+Amp, Antigravity, and Grok remain valid ASM providers for agent-session work,
 but Inference refuses them before query or stream dispatch. This is deliberate:
 the semantic adapter never relaxes its completion-only profile to make a
 provider appear compatible.

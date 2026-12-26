@@ -11,7 +11,7 @@ defmodule Inference.Adapters.ASM do
 
   The adapter reads ASM's total common-feature manifest at runtime. Claude and
   Codex currently prove the completion-only contract. Amp, Antigravity, and
-  Cursor remain recognized ASM providers, but this adapter refuses them before
+  Grok remain recognized ASM providers, but this adapter refuses them before
   dispatch because their SDK contracts do not currently prove completion-only
   execution.
 

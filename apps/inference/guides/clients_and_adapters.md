@@ -123,7 +123,7 @@ The compatibility adapters currently use this for migration support:
   tool contract, and it locks `completion_only: true` on every call. Before
   query or stream dispatch, it consults ASM's provider feature catalog. Claude
   and Codex currently prove completion-only inference; Amp, Antigravity, and
-  Cursor remain recognized agent-session providers but are refused by this
+  Grok remain recognized agent-session providers but are refused by this
   semantic adapter.
   Gemini CLI is retired. Antigravity is the current Google coding-agent SDK;
   `GeminiEx` remains the distinct direct Gemini API adapter.

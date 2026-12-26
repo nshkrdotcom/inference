@@ -2,6 +2,7 @@
 
 ## [0.6.4] - 2026-12-25
 
+- Map the ASM provider name `grok` to `:grok` and document `grok_cli_sdk`.
 - Refresh live consumer examples and optional-provider docs for ASM 0.18.0 and
   CLI Subprocess Core 0.12.0.
 - Refresh the lockfile, including `earmark_parser` 1.4.49.
@@ -78,7 +79,7 @@
   capability claims derive from ASM's total common-feature manifest instead of
   assuming every recognized provider can satisfy inference semantics.
 - Kept Claude and Codex enabled for completion-only ASM inference, while Amp,
-  Antigravity, and Cursor now return a typed `:unsupported_capability` before
+  Antigravity, and Grok now return a typed `:unsupported_capability` before
   query or stream dispatch.
 - Covered all five ASM SDK providers in the capability and refusal matrix
   without adding provider SDK dependencies to the semantic inference package.

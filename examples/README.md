@@ -79,7 +79,7 @@ Install Make and a C++17 compiler for the native process helper.
 
 The ASM adapter is common-only. Provider-native tool controls are rejected until
 ASM has a proven all-provider host-tool contract. Successful completion-only
-examples use Claude or Codex; Amp, Antigravity, and Cursor are recognized ASM
+examples use Claude or Codex; Amp, Antigravity, and Grok are recognized ASM
 providers but are deliberately refused by this semantic adapter.
 
 ```bash

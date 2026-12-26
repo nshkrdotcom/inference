@@ -141,7 +141,7 @@ Requests can also be built explicitly:
   provider profile, and rejects provider-native tool/configuration keys until
   ASM has a proven all-provider tool contract. Its capability claims come from
   ASM's total common-feature manifest: Claude and Codex currently support the
-  completion-only contract; Amp, Antigravity, and Cursor are recognized but
+  completion-only contract; Amp, Antigravity, and Grok are recognized but
   refused with a typed unsupported-capability error before dispatch.
 - Provider errors keep their cause: `ASM.Error` kinds and `Gemini.Error`
   http statuses map onto the declared `:timeout`, `:rate_limited`,
